@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College ERP Login</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+
+<div class="bg-white p-8 rounded-lg shadow-lg max-w-sm w-full">
+    <h2 class="text-2xl font-bold text-center mb-6 text-indigo-600">ERP Login</h2>
+
+    <form id="loginForm" class="space-y-4">
+        <div>
+            <label class="block text-gray-700 text-sm mb-1">Select Role</label>
+            <select id="role" class="w-full p-2 border rounded focus:ring-indigo-500">
+                <option value="student">Student Login</option>
+                <option value="admin">Admin Login</option>
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-gray-700 text-sm mb-1">User ID</label>
+            <input type="text" id="username" class="w-full p-2 border rounded" placeholder="Enter ID" required>
+        </div>
+
+        <div>
+            <label class="block text-gray-700 text-sm mb-1">Password</label>
+            <input type="password" id="password" class="w-full p-2 border rounded" placeholder="Enter Password" required>
+        </div>
+
+        <button type="submit" class="w-full bg-indigo-600 text-white py-2 rounded hover:bg-indigo-700">
+            Login
+        </button>
+    </form>
+
+    <p id="error" class="text-red-600 text-sm mt-2 hidden">Invalid Login</p>
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const role = document.getElementById("role").value;
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    if(role === "student" && username === "student123" && password === "123456"){
+        localStorage.setItem("loggedIn", "student");
+        window.location.href = "index.html";
+    }
+    else if(role === "admin" && username === "admin" && password === "admin123"){
+        localStorage.setItem("loggedIn", "admin");
+        window.location.href = "admin-dashboard.html"; 
+    }
+    else {
+        document.getElementById("error").classList.remove("hidden");
+    }
+});
+
+</script>
+
+</body>
+</html>

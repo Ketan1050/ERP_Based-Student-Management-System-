@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College ERP - Admin Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <!-- Google Charts Library -->
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9; /* slate-100 */
+        }
+    </style>
+</head>
+<body>
+    <div class="flex h-screen bg-gray-100">
+        <!-- Sidebar -->
+        <aside class="w-64 flex-shrink-0 bg-white border-r border-gray-200 flex flex-col">
+            <div class="h-16 flex items-center justify-center border-b border-gray-200">
+                <a href="index.html" class="flex items-center gap-2">
+                     <img src="C:\Users\Ketan\OneDrive\Desktop\SIH\frontend\download.png" alt="College Logo" class="h-8 w-auto">
+                </a>
+            </div>
+            <nav class="flex-1 p-4 space-y-2">
+                <a href="dashboard.html" class="flex items-center gap-3 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-lg">
+                    <i data-feather="home" class="w-5 h-5"></i> Dashboard
+                </a>
+                <a href="admissions.html" class="flex items-center gap-3 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <i data-feather="user-plus" class="w-5 h-5"></i> Admissions
+                </a>
+                <a href="fees.html" class="flex items-center gap-3 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <i data-feather="dollar-sign" class="w-5 h-5"></i> Fees
+                </a>
+                <a href="hostel.html" class="flex items-center gap-3 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <i data-feather="briefcase" class="w-5 h-5"></i> Hostel
+                </a>
+                <a href="exams.html" class="flex items-center gap-3 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <i data-feather="award" class="w-5 h-5"></i> Exams
+                </a>
+                 <a href="library.html" class="flex items-center gap-3 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <i data-feather="book-open" class="w-5 h-5"></i> Library
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6">
+                <h1 class="text-xl font-bold text-gray-800">Admin Dashboard</h1>
+                <p class="text-sm text-gray-500">Real-time Overview of College Data</p>
+            </header>
+
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 p-6">
+                <!-- Key Metrics -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">Total Students</p>
+                            <p class="text-3xl font-bold text-gray-800">1,250</p>
+                        </div>
+                        <div class="bg-indigo-100 text-indigo-600 p-3 rounded-full">
+                            <i data-feather="users" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">New Admissions</p>
+                            <p class="text-3xl font-bold text-gray-800">75</p>
+                        </div>
+                        <div class="bg-blue-100 text-blue-600 p-3 rounded-full">
+                            <i data-feather="user-plus" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">Pass Percentage</p>
+                            <p class="text-3xl font-bold text-gray-800">92.5%</p>
+                        </div>
+                        <div class="bg-pink-100 text-pink-600 p-3 rounded-full">
+                            <i data-feather="check-circle" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">Fees Collected</p>
+                            <p class="text-3xl font-bold text-gray-800">₹8.5 Cr</p>
+                        </div>
+                        <div class="bg-green-100 text-green-600 p-3 rounded-full">
+                            <i data-feather="dollar-sign" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">Hostel Occupancy</p>
+                            <p class="text-3xl font-bold text-gray-800">91.7%</p>
+                        </div>
+                        <div class="bg-blue-100 text-blue-600 p-3 rounded-full">
+                            <i data-feather="briefcase" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">Books Issued</p>
+                            <p class="text-3xl font-bold text-gray-800">850</p>
+                        </div>
+                        <div class="bg-yellow-100 text-yellow-600 p-3 rounded-full">
+                            <i data-feather="book-open" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-6">
+                    <div class="lg:col-span-3 bg-white p-6 rounded-lg shadow-sm">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Enrollment by Course</h3>
+                        <div id="enrollmentChart" style="width: 100%; height: 350px;"></div>
+                    </div>
+                    <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow-sm">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Fee Collection Status</h3>
+                        <div id="feesChart" style="width: 100%; height: 350px;"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Hostel Occupancy</h3>
+                        <div id="hostelChart" style="width: 100%; height: 350px;"></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Library Book Status</h3>
+                        <div id="libraryChart" style="width: 100%; height: 350px;"></div>
+                    </div>
+                </div>
+
+
+                <!-- Recent Admissions Table -->
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Recent Admissions</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3">Student Name</th>
+                                    <th scope="col" class="px-6 py-3">Course Applied</th>
+                                    <th scope="col" class="px-6 py-3">Date</th>
+                                    <th scope="col" class="px-6 py-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="bg-white border-b">
+                                    <td class="px-6 py-4 font-medium text-gray-900">Priya Sharma</td>
+                                    <td class="px-6 py-4">B.Tech in Computer Science</td>
+                                    <td class="px-6 py-4">2025-09-15</td>
+                                    <td class="px-6 py-4"><span class="bg-green-100 text-green-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Approved</span></td>
+                                </tr>
+                                 <tr class="bg-white border-b">
+                                    <td class="px-6 py-4 font-medium text-gray-900">Arjun Verma</td>
+                                    <td class="px-6 py-4">B.A. in English Literature</td>
+                                    <td class="px-6 py-4">2025-09-14</td>
+                                    <td class="px-6 py-4"><span class="bg-yellow-100 text-yellow-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Pending</span></td>
+                                </tr>
+                                <tr class="bg-white">
+                                    <td class="px-6 py-4 font-medium text-gray-900">Sneha Patel</td>
+                                    <td class="px-6 py-4">B.Sc. in Physics</td>
+                                    <td class="px-6 py-4">2025-09-12</td>
+                                    <td class="px-6 py-4"><span class="bg-red-100 text-red-800 text-xs font-medium mr-2 px-2.5 py-0.5 rounded-full">Rejected</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Load Google Charts
+        google.charts.load('current', {'packages':['corechart', 'bar']});
+        google.charts.setOnLoadCallback(drawCharts);
+
+        function drawCharts() {
+            // Enrollment Chart (Bar Chart)
+            var enrollmentData = google.visualization.arrayToDataTable([
+                ['Course', 'Students', { role: 'style' }],
+                ['Computer Science', 450, '#4f46e5'],
+                ['Mechanical Eng.', 320, '#6366f1'],
+                ['English Lit.', 280, '#818cf8'],
+                ['Physics', 200, '#a5b4fc']
+            ]);
+
+            var enrollmentOptions = {
+                title: 'Student Enrollment by Course',
+                chartArea: {width: '70%'},
+                hAxis: { title: 'Number of Students', minValue: 0 },
+                vAxis: { title: 'Course' },
+                legend: { position: 'none' },
+                backgroundColor: 'transparent'
+            };
+            var enrollmentChart = new google.visualization.BarChart(document.getElementById('enrollmentChart'));
+            enrollmentChart.draw(enrollmentData, enrollmentOptions);
+
+            // Fees Chart (Donut Chart)
+            var feesData = google.visualization.arrayToDataTable([
+                ['Status', 'Amount'],
+                ['Paid', 85000000],
+                ['Pending', 15000000]
+            ]);
+
+            var feesOptions = {
+                title: 'Fee Collection Status',
+                pieHole: 0.4,
+                colors: ['#10b981', '#ef4444'],
+                legend: { position: 'bottom' },
+                backgroundColor: 'transparent'
+            };
+            var feesChart = new google.visualization.PieChart(document.getElementById('feesChart'));
+            feesChart.draw(feesData, feesOptions);
+
+            // Hostel Chart (Donut Chart)
+            var hostelData = google.visualization.arrayToDataTable([
+                ['Status', 'Rooms'],
+                ['Occupied', 550],
+                ['Available', 50]
+            ]);
+            var hostelOptions = {
+                title: 'Hostel Occupancy',
+                pieHole: 0.4,
+                colors: ['#3b82f6', '#e5e7eb'],
+                legend: { position: 'bottom' },
+                backgroundColor: 'transparent'
+            };
+            var hostelChart = new google.visualization.PieChart(document.getElementById('hostelChart'));
+            hostelChart.draw(hostelData, hostelOptions);
+
+            // Library Chart (Donut Chart)
+            var libraryData = google.visualization.arrayToDataTable([
+                ['Status', 'Books'],
+                ['Issued', 850],
+                ['Available', 4150]
+            ]);
+            var libraryOptions = {
+                title: 'Library Book Status',
+                pieHole: 0.4,
+                colors: ['#f59e0b', '#e5e7eb'],
+                legend: { position: 'bottom' },
+                backgroundColor: 'transparent'
+            };
+            var libraryChart = new google.visualization.PieChart(document.getElementById('libraryChart'));
+            libraryChart.draw(libraryData, libraryOptions);
+        }
+
+        // Feather Icons
+        feather.replace();
+    </script>
+</body>
+</html>
+

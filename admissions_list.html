@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student List</title>
+</head>
+<body>
+  <h1>All Student Admissions</h1>
+  <table border="1" id="studentTable">
+    <thead>
+      <tr id="tableHeader"></tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycby43qhucmjJ1dpZ1stR8RnSZJGXS79X0X2BRepMLreEji6rnFbGRlj2Lu7H3B825bmoFw/exec";  // Same Apps Script URL
+
+    async function loadStudents() {
+      let res = await fetch(API_URL);
+      let result = await res.json();
+
+      if (result.status === "success") {
+        let students = result.data;
+        let headers = Object.keys(students[0]);
+
+        // Build table header
+        let headerRow = document.getElementById("tableHeader");
+        headers.forEach(h => {
+          let th = document.createElement("th");
+          th.textContent = h;
+          headerRow.appendChild(th);
+        });
+
+        // Build table body
+        let body = document.getElementById("tableBody");
+        students.forEach(s => {
+          let row = document.createElement("tr");
+          headers.forEach(h => {
+            let td = document.createElement("td");
+            td.textContent = s[h];
+            row.appendChild(td);
+          });
+          body.appendChild(row);
+        });
+      }
+    }
+
+    loadStudents();
+  </script>
+</body>
+</html>

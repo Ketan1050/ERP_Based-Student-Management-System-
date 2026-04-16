@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hostel Management - College ERP</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Feather Icons for a cleaner UI -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .tab-content { display: none; animation: fadeIn 0.5s; }
+        .tab-content.active { display: block; }
+        .tab-button.active {
+            border-color: #3b82f6; /* blue-500 */
+            color: #3b82f6;
+            background-color: #eff6ff; /* blue-50 */
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen bg-slate-50">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+             <div class="flex items-center">
+                <img src="C:\Users\Ketan\OneDrive\Desktop\SIH\frontend\download.png" alt="College Logo" class="h-12 w-auto">
+             </div>
+             <div class="text-center">
+                <h1 class="text-3xl md:text-4xl font-bold">MIT ADT UNIVERSITY</h1>
+                <p class="text-md md:text-lg text-indigo-200">A LEAP TOWARD WORLD CLASS EDUCATION</p>
+             </div>
+             <div class="w-24"></div> <!-- Spacer -->
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex flex-col">
+        <!-- Student ID Gate -->
+        <div id="student-id-gate" class="flex-grow flex items-center justify-center p-4">
+            <div class="w-full max-w-md bg-white p-8 rounded-xl shadow-lg text-center">
+                <i data-feather="home" class="h-12 w-12 mx-auto text-blue-500"></i>
+                <h1 class="text-2xl font-bold text-gray-800 mt-4">Hostel Portal Access</h1>
+                <p class="text-gray-600 mt-2">Please enter your Student ID to proceed.</p>
+                <div class="mt-6">
+                    <input type="text" id="gateStudentIdInput" class="text-center tracking-wider font-semibold block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" placeholder="e.g., ADT23SOCB0514">
+                    <button id="proceedBtn" class="mt-4 w-full inline-flex justify-center items-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+                        Proceed
+                    </button>
+                    <p id="gate-error-message" class="text-red-500 text-sm h-5 mt-2"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Hostel Portal (Initially Hidden) -->
+        <div id="main-portal" class="container mx-auto p-4 md:p-8 max-w-7xl hidden">
+            <header class="mb-8">
+                 <div class="flex items-center gap-4">
+                     <button id="back-to-login-btn" title="Back to Login" class="p-2 rounded-full hover:bg-gray-200 transition-colors">
+                         <i data-feather="arrow-left" class="h-6 w-6 text-gray-600"></i>
+                     </button>
+                     <div>
+                         <h1 class="text-3xl md:text-4xl font-bold text-gray-800">Hostel Management</h1>
+                         <p class="text-gray-500 mt-1">Your central hub for all hostel-related activities.</p>
+                     </div>
+                 </div>
+            </header>
+
+            <div class="bg-white rounded-xl shadow-lg p-6 md:p-8">
+                <div class="border-b border-gray-200 mb-6">
+                    <nav class="-mb-px flex flex-wrap gap-x-6 gap-y-2" id="tab-buttons">
+                        <button data-tab="dashboard" class="tab-button active group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm">
+                            <i data-feather="home" class="mr-2 h-5 w-5"></i> My Dashboard
+                        </button>
+                        <button data-tab="find-student" class="tab-button group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                            <i data-feather="search" class="mr-2 h-5 w-5"></i> Find Student
+                        </button>
+                        <button data-tab="request" class="tab-button group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                            <i data-feather="edit" class="mr-2 h-5 w-5"></i> Room Request
+                        </button>
+                        <button data-tab="complaints" class="tab-button group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+                            <i data-feather="alert-triangle" class="mr-2 h-5 w-5"></i> Lodge Complaint
+                        </button>
+                    </nav>
+                </div>
+
+                <div id="tab-contents">
+                    <div id="dashboard" class="tab-content active">
+                        <h2 class="text-2xl font-semibold text-gray-700 mb-4">Welcome, <span id="student-name-dashboard">Student</span>!</h2>
+                        <div id="dashboard-content" class="space-y-6"></div>
+                    </div>
+                    <div id="find-student" class="tab-content">
+                        <h2 class="text-2xl font-semibold text-gray-700 mb-4">Find Student Hostel Information</h2>
+                        <div class="max-w-md"><div class="flex gap-2"><input type="text" id="findStudentIdInput" class="flex-grow block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" placeholder="Enter Student Roll No / ID..."><button id="findStudentBtn" class="inline-flex items-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"><i data-feather="search" class="h-4 w-4"></i></button></div></div><div id="student-info-result" class="mt-6"></div>
+                    </div>
+                    <div id="request" class="tab-content">
+                         <h2 class="text-2xl font-semibold text-gray-700 mb-4">Request / Allocate Hostel Room</h2>
+                         <form id="hostelForm" class="space-y-6">
+                             <p class="text-sm text-gray-600 bg-gray-50 p-3 rounded-md">Your Student ID and Name have been pre-filled.</p><div class="grid grid-cols-1 md:grid-cols-2 gap-6"><div><label for="Student_ID" class="block text-sm font-medium text-gray-700">Student ID</label><input id="Student_ID" name="Student_ID" type="text" required readonly class="mt-1 block w-full rounded-md border-gray-300 shadow-sm bg-gray-100 sm:text-sm"></div><div><label for="Full_Name" class="block text-sm font-medium text-gray-700">Full Name</label><input id="Full_Name" name="Full_Name" type="text" readonly class="mt-1 block w-full rounded-md border-gray-300 shadow-sm bg-gray-100 sm:text-sm"></div></div><div class="flex items-center justify-between"><button type="submit" class="inline-flex justify-center items-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700"><i data-feather="send" class="mr-2 h-4 w-4"></i> Submit Request</button><div id="requestMessage" class="text-sm font-medium p-3 rounded-md"></div></div>
+                         </form>
+                    </div>
+                    <div id="complaints" class="tab-content">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div>
+                                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Lodge a New Complaint</h2>
+                                <form id="complaintForm" class="space-y-4">
+                                    <div>
+                                        <label for="complaintCategory" class="block text-sm font-medium text-gray-700">Category</label>
+                                        <select id="complaintCategory" name="complaintCategory" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+                                            <option>Electrical</option>
+                                            <option>Plumbing</option>
+                                            <option>Internet/Wi-Fi</option>
+                                            <option>Housekeeping</option>
+                                            <option>Other</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                         <label for="complaintDescription" class="block text-sm font-medium text-gray-700">Describe the Issue</label>
+                                         <textarea id="complaintDescription" name="complaintDescription" rows="4" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required></textarea>
+                                    </div>
+                                    <div>
+                                        <button type="submit" class="inline-flex items-center py-2 px-4 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700">Submit Complaint</button>
+                                        <p id="complaintMessage" class="text-sm font-medium h-5 mt-2"></p>
+                                    </div>
+                                </form>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Complaint History</h2>
+                                <div id="complaint-history" class="space-y-3 max-h-96 overflow-y-auto pr-2">
+                                    <!-- History will be rendered here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- QR Code Payment Modal -->
+    <div id="qr-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+            <div class="mt-3 text-center">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Scan to Pay Hostel Fee</h3>
+                <div class="mt-2 px-7 py-3">
+                    <img id="qr-code-img" src="" alt="QR Code" class="mx-auto border rounded-lg">
+                    <p class="text-sm text-gray-500 mt-4">Scan the QR code with any UPI app.</p>
+                    <p class="mt-2 font-bold text-lg">Amount: <span id="qr-amount"></span></p>
+                </div>
+                <div class="items-center px-4 py-3">
+                    <button id="confirm-payment-btn" class="px-4 py-2 bg-green-500 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-green-600">I Have Paid</button>
+                    <button id="cancel-payment-btn" class="mt-2 text-sm text-gray-600 hover:text-gray-800">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 w-full mt-12">
+        <div class="container mx-auto py-12 px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-lg font-semibold text-white mb-4">MIT ADT University</h3>
+                    <p class="text-gray-400">Empowering innovators and leaders of tomorrow through a blend of art, design, and technology.</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-white mb-4">Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html" class="hover:text-white transition-colors">Home</a></li>
+                        <li class="mt-2"><a href="#" class="hover:text-white transition-colors">Academics</a></li>
+                        <li class="mt-2"><a href="#" class="hover:text-white transition-colors">Campus Life</a></li>
+                        <li class="mt-2"><a href="#" class="hover:text-white transition-colors">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-white mb-4">Contact</h3>
+                    <p class="text-gray-400">Loni Kalbhor, Pune</p>
+                    <p class="text-gray-400">Maharashtra, India</p>
+                    <p class="mt-2"><a href="mailto:info@mituniversity.edu.in" class="hover:text-white transition-colors">info@mituniversity.edu.in</a></p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-white mb-4">Follow Us</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors"><i data-feather="facebook"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors"><i data-feather="twitter"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors"><i data-feather="instagram"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors"><i data-feather="linkedin"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-8 border-t border-gray-700 pt-6 text-center text-sm">
+                <p>&copy; 2025 MIT ADT University. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+
+    <script>
+        // --- SIMULATED DATABASES ---
+        let studentDatabase = { "ADT23SOCB0514": { isAllocated: true, details: { name: "KETAN", room: "A-205", block: "Block A (AC)", roommate: "VINIT PAL" }, fees: { amount: 40000, status: "Paid", dueDate: "2025-08-15", paidOn: "2025-08-10" }, complaints: [{id: 'C101', category: 'Electrical', description: 'Tube light in the room is flickering.', status: 'Resolved', date: '2025-09-10'}, {id: 'C102', category: 'Internet/Wi-Fi', description: 'Wi-Fi speed is very slow in the evening.', status: 'Pending', date: '2025-09-15'}] }, "2024ME205": { isAllocated: true, details: { name: "Jane Smith", room: "B-112", block: "Block B (Non-AC)", roommate: "Priya Sharma" }, fees: { amount: 35000, status: "Due", dueDate: "2025-08-15", paidOn: null }, complaints: [] }, "2023EE301": { isAllocated: false, details: { name: "Sam Wilson" }, fees: null, complaints: [] } };
+        let currentStudentId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            feather.replace();
+            document.getElementById('proceedBtn').addEventListener('click', handleGateAccess);
+            document.getElementById('gateStudentIdInput').addEventListener('keypress', e => { if (e.key === 'Enter') handleGateAccess(); });
+            const backToLoginBtn = document.getElementById('back-to-login-btn');
+            if(backToLoginBtn) {
+                 backToLoginBtn.addEventListener('click', () => {
+                    document.getElementById('main-portal').classList.add('hidden');
+                    document.getElementById('student-id-gate').classList.remove('hidden');
+                 });
+            }
+        });
+
+        function handleGateAccess() {
+            const studentId = document.getElementById('gateStudentIdInput').value.trim().toUpperCase();
+            currentStudentId = studentId; // Set current student ID
+            const studentData = studentDatabase[studentId];
+            if (studentData) {
+                document.getElementById('gate-error-message').textContent = '';
+                document.getElementById('student-id-gate').classList.add('hidden');
+                document.getElementById('main-portal').classList.remove('hidden');
+                initializeApp(studentId, studentData);
+            } else {
+                document.getElementById('gate-error-message').textContent = 'Invalid Student ID.';
+            }
+        }
+        
+        function initializeApp(studentId, studentData) {
+            feather.replace();
+            document.getElementById('tab-buttons').addEventListener('click', handleTabSwitch);
+            document.getElementById('findStudentBtn').addEventListener('click', () => handleFindStudent(studentDatabase));
+            document.getElementById('findStudentIdInput').addEventListener('keypress', e => { if (e.key === 'Enter') handleFindStudent(studentDatabase); });
+            document.getElementById('complaintForm').addEventListener('submit', handleComplaintSubmit);
+            
+            renderDashboard(studentId, studentData);
+            setupForms(studentId, studentData.details.name);
+            renderComplaintHistory();
+        }
+
+        function handleTabSwitch(e) {
+            const clickedButton = e.target.closest('.tab-button');
+            if (!clickedButton) return;
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            clickedButton.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(clickedButton.dataset.tab).classList.add('active');
+        }
+
+        function handleFindStudent(db) {
+            const studentId = document.getElementById('findStudentIdInput').value.trim().toUpperCase();
+            const resultContainer = document.getElementById('student-info-result');
+            const studentInfo = db[studentId];
+            if (studentInfo) {
+                let feeHtml = studentInfo.fees ? (studentInfo.fees.status === "Paid" ? `<span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">Paid</span>` : `<span class="px-2 py-1 text-xs rounded-full bg-red-100 text-red-800">Due</span>`) : `<span class="px-2 py-1 text-xs rounded-full bg-gray-100 text-gray-800">N/A</span>`;
+                resultContainer.innerHTML = `<div class="bg-blue-50 p-6 rounded-lg border border-blue-200"><h3 class="text-lg font-semibold text-blue-800">Student Record</h3><div class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm"><div><strong class="block text-gray-500">Name</strong><span class="font-semibold text-gray-800">${studentInfo.details.name}</span></div><div><strong class="block text-gray-500">Room</strong><span class="font-semibold text-gray-800">${studentInfo.isAllocated ? studentInfo.details.room : 'N/A'}</span></div><div><strong class="block text-gray-500">Block</strong><span class="font-semibold text-gray-800">${studentInfo.isAllocated ? studentInfo.details.block : 'N/A'}</span></div><div><strong class="block text-gray-500">Fee Status</strong>${feeHtml}</div></div></div>`;
+            } else {
+                resultContainer.innerHTML = `<div class="bg-red-50 p-4 rounded-lg"><p class="text-red-700">No record found for ID: <strong>${studentId}</strong>.</p></div>`;
+            }
+        }
+
+        function renderDashboard(studentId, studentData) {
+            const dashboardContent = document.getElementById('dashboard-content');
+            document.getElementById('student-name-dashboard').textContent = studentData.details.name;
+            let roomHtml, feeHtml;
+            if (studentData.isAllocated) {
+                const d = studentData.details;
+                roomHtml = `<div class="bg-green-50 p-6 rounded-lg border border-green-200"><h3 class="text-lg font-semibold text-green-800">Room Allocated!</h3><div class="mt-4 grid grid-cols-2 md:grid-cols-3 gap-4 text-sm"><div><strong class="block text-gray-500">Room</strong><span class="font-semibold text-gray-800">${d.room}</span></div><div><strong class="block text-gray-500">Block</strong><span class="font-semibold text-gray-800">${d.block}</span></div><div><strong class="block text-gray-500">Roommate</strong><span class="font-semibold text-gray-800">${d.roommate}</span></div></div></div>`;
+                const f = studentData.fees;
+                if (f.status === 'Paid') {
+                    feeHtml = `<div class="bg-blue-50 p-6 rounded-lg border border-blue-200"><h3 class="text-lg font-semibold text-blue-800">Hostel Fee Status</h3><div class="mt-2 flex items-center gap-2 text-green-700"><i data-feather="check-circle" class="h-5 w-5"></i> <p>Your hostel fee of <strong>₹${f.amount.toLocaleString('en-IN')}</strong> is paid.</p></div></div>`;
+                } else {
+                    feeHtml = `<div class="bg-red-50 p-6 rounded-lg border border-red-200"><h3 class="text-lg font-semibold text-red-800">Action Required: Fee Payment Due</h3><p class="mt-2 text-red-700">Your hostel fee of <strong>₹${f.amount.toLocaleString('en-IN')}</strong> is due. The deadline is ${f.dueDate}.</p><button id="pay-hostel-fee-btn" data-studentid="${studentId}" class="inline-flex items-center mt-4 py-2 px-4 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700"><i data-feather="credit-card" class="mr-2 h-4 w-4"></i>Pay Now</button></div>`;
+                }
+            } else {
+                roomHtml = `<div class="bg-yellow-50 p-6 rounded-lg border border-yellow-200"><h3 class="text-lg font-semibold text-yellow-800">No Room Allocated Yet</h3><p class="mt-2 text-yellow-700">Please submit an application via the 'Room Request' tab.</p></div>`;
+                feeHtml = '';
+            }
+            dashboardContent.innerHTML = roomHtml + feeHtml;
+            feather.replace();
+            
+            const payButton = document.getElementById('pay-hostel-fee-btn');
+            if(payButton) {
+                payButton.addEventListener('click', handleHostelPayment);
+            }
+        }
+
+        function handleHostelPayment(e) {
+            const studentId = e.currentTarget.dataset.studentid;
+            const studentData = studentDatabase[studentId];
+            const total = studentData.fees.amount;
+
+            const qrAmount = document.getElementById('qr-amount');
+            const qrImg = document.getElementById('qr-code-img');
+            const upiUrl = `upi://pay?pa=fake-college-upi@okhdfcbank&pn=College%20ERP&am=${total}&cu=INR&tn=HostelFee${studentId}`;
+            
+            qrAmount.textContent = `₹${total.toLocaleString('en-IN')}`;
+            qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+            
+            const modal = document.getElementById('qr-modal');
+            modal.classList.remove('hidden');
+
+            const confirmBtn = document.getElementById('confirm-payment-btn');
+            const cancelBtn = document.getElementById('cancel-payment-btn');
+            
+            const confirmHandler = () => {
+                studentData.fees.status = "Paid";
+                studentData.fees.paidOn = new Date().toISOString().split('T')[0];
+                modal.classList.add('hidden');
+                renderDashboard(studentId, studentData);
+                confirmBtn.removeEventListener('click', confirmHandler);
+                cancelBtn.removeEventListener('click', cancelHandler);
+            };
+
+            const cancelHandler = () => {
+                modal.classList.add('hidden');
+                confirmBtn.removeEventListener('click', confirmHandler);
+                cancelBtn.removeEventListener('click', cancelHandler);
+            };
+
+            confirmBtn.addEventListener('click', confirmHandler, { once: true });
+            cancelBtn.addEventListener('click', cancelHandler, { once: true });
+        }
+        
+        function setupForms(studentId, studentName) {
+            document.getElementById('Student_ID').value = studentId;
+            document.getElementById('Full_Name').value = studentName;
+            document.getElementById('hostelForm').addEventListener('submit', (e) => handleFormSubmit(e, document.getElementById('hostelForm'), document.getElementById('requestMessage')));
+        }
+
+        function handleFormSubmit(event, form, msgEl) {
+            event.preventDefault();
+            msgEl.textContent = "Submitting...";
+            msgEl.className = 'text-sm font-medium p-3 rounded-md bg-blue-100 text-blue-700';
+            setTimeout(() => {
+                msgEl.textContent = "Request submitted successfully! ✔️ (Demo)";
+                msgEl.className = 'text-sm font-medium p-3 rounded-md bg-green-100 text-green-700';
+                form.reset();
+                const studentId = document.getElementById('gateStudentIdInput').value.trim().toUpperCase();
+                document.getElementById('Student_ID').value = studentId;
+                document.getElementById('Full_Name').value = studentDatabase[studentId].details.name;
+                setTimeout(() => msgEl.textContent = '', 5000);
+            }, 1000);
+        }
+
+        function renderComplaintHistory() {
+            const container = document.getElementById('complaint-history');
+            const complaints = studentDatabase[currentStudentId].complaints || [];
+            if (complaints.length === 0) {
+                container.innerHTML = `<p class="text-sm text-gray-500 text-center py-4">No complaints filed yet.</p>`;
+                return;
+            }
+
+            container.innerHTML = complaints.map(c => {
+                const statusColor = c.status === 'Resolved' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
+                return `
+                    <div class="p-3 border rounded-md">
+                        <div class="flex justify-between items-start">
+                             <div>
+                                <p class="font-semibold text-gray-800">${c.category}</p>
+                                <p class="text-xs text-gray-500">${c.id} - ${c.date}</p>
+                             </div>
+                             <span class="text-xs font-medium px-2 py-1 rounded-full ${statusColor}">${c.status}</span>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">${c.description}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleComplaintSubmit(event) {
+            event.preventDefault();
+            const form = event.target;
+            const category = form.complaintCategory.value;
+            const description = form.complaintDescription.value;
+            const msgEl = document.getElementById('complaintMessage');
+
+            const newComplaint = {
+                id: `C${Date.now().toString().slice(-4)}`,
+                category,
+                description,
+                status: 'Pending',
+                date: new Date().toISOString().split('T')[0]
+            };
+
+            studentDatabase[currentStudentId].complaints.unshift(newComplaint);
+            
+            renderComplaintHistory();
+
+            msgEl.textContent = 'Complaint submitted successfully!';
+            msgEl.className = 'text-sm font-medium h-5 mt-2 text-green-600';
+            form.reset();
+            setTimeout(() => {
+                msgEl.textContent = '';
+            }, 3000);
+        }
+
+    </script>
+</body>
+</html>
+

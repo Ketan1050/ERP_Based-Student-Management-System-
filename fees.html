@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fee Payment Portal - College ERP</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Feather Icons for a cleaner UI -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .tab-content { display: none; animation: fadeIn 0.5s; }
+        .tab-content.active { display: block; }
+        .tab-button.active {
+            border-color: #4f46e5; /* indigo-600 */
+            color: #4f46e5;
+            background-color: #eef2ff; /* indigo-50 */
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .role-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .role-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-spinner {
+            border-color: #4f46e5;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen bg-slate-50">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+             <div class="flex items-center">
+                <img src="C:\Users\Ketan\OneDrive\Desktop\SIH\frontend\download.png" alt="College Logo" class="h-12 w-auto">
+             </div>
+             <div class="text-center">
+                <h1 class="text-3xl md:text-4xl font-bold">MIT ADT UNIVERSITY</h1>
+                <p class="text-md md:text-lg text-indigo-200">A LEAP TOWARD WORLD CLASS EDUCATION</p>
+             </div>
+             <div class="w-24"></div> <!-- Spacer -->
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex flex-col">
+        <!-- Initial Role Selection Gate -->
+        <div id="role-selection-gate" class="flex-grow flex items-center justify-center p-4 bg-gradient-to-br from-indigo-50 via-white to-purple-50">
+            <div class="w-full max-w-lg bg-white p-8 rounded-2xl shadow-xl text-center">
+                <i data-feather="briefcase" class="h-16 w-16 mx-auto text-indigo-500"></i>
+                <h1 class="text-3xl font-bold text-gray-800 mt-4">Fee Portal</h1>
+                <p class="text-gray-600 mt-2">Please select your role to proceed.</p>
+                <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <button id="admin-login-btn" class="role-card w-full text-left p-6 border rounded-xl hover:border-gray-700">
+                        <i data-feather="shield" class="h-8 w-8 mb-3 text-gray-700"></i>
+                        <h2 class="text-lg font-semibold text-gray-800">Admin Login</h2>
+                        <p class="text-sm text-gray-500">Access management dashboard.</p>
+                    </button>
+                    <button id="student-login-btn" class="role-card w-full text-left p-6 border rounded-xl hover:border-indigo-500">
+                        <i data-feather="user" class="h-8 w-8 mb-3 text-indigo-600"></i>
+                        <h2 class="text-lg font-semibold text-gray-800">Student Login</h2>
+                        <p class="text-sm text-gray-500">Pay fees and view history.</p>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Student ID Gate (Initially Hidden) -->
+        <div id="student-id-gate" class="hidden flex-grow flex items-center justify-center p-4 bg-gradient-to-br from-indigo-50 via-white to-purple-50">
+            <div class="w-full max-w-md bg-white p-8 rounded-xl shadow-lg relative">
+                <button id="back-to-role-btn-student" class="absolute top-4 left-4 p-2 rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"><i data-feather="arrow-left" class="h-6 w-6"></i></button>
+                <div class="text-center">
+                    <i data-feather="dollar-sign" class="h-12 w-12 mx-auto text-indigo-500"></i>
+                    <h1 class="text-2xl font-bold text-gray-800 mt-4">Student Fee Portal</h1>
+                    <p class="text-gray-600 mt-2">Please enter your Student ID to continue.</p>
+                </div>
+                <div class="mt-6">
+                    <input type="text" id="gateStudentIdInput" class="text-center tracking-wider font-semibold block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-lg p-3" placeholder="e.g., ADT23SOCB0514">
+                    <button id="proceedBtn" class="mt-4 w-full inline-flex justify-center items-center py-3 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        Proceed
+                    </button>
+                    <p id="gate-error-message" class="text-red-500 text-sm h-5 mt-2 text-center"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Student Portal (Initially Hidden) -->
+        <div id="main-portal" class="container mx-auto p-4 md:p-8 max-w-5xl hidden">
+            <header class="mb-8">
+                 <div class="flex items-center gap-4">
+                     <button id="back-to-gate-btn" title="Back" class="p-2 rounded-full hover:bg-gray-200 transition-colors">
+                         <i data-feather="arrow-left" class="h-6 w-6 text-gray-600"></i>
+                     </button>
+                     <div>
+                         <h1 class="text-3xl md:text-4xl font-bold text-gray-800">Fee Payment Portal</h1>
+                         <p class="text-gray-500 mt-1">View outstanding dues and pay all your fees in one place.</p>
+                     </div>
+                 </div>
+            </header>
+
+            <div id="payment-portal" class="bg-white rounded-xl shadow-lg">
+                <div class="border-b border-gray-200 px-6 pt-4">
+                    <nav class="-mb-px flex gap-x-6" id="tab-buttons">
+                        <button data-tab="invoice" class="tab-button active group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm"><i data-feather="file-text" class="mr-2 h-5 w-5"></i> Current Dues</button>
+                        <button data-tab="history" class="tab-button group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"><i data-feather="clock" class="mr-2 h-5 w-5"></i> Payment History</button>
+                    </nav>
+                </div>
+                <div id="tab-contents" class="p-6 md:p-8">
+                    <div id="invoice" class="tab-content active">
+                        <div class="md:flex md:justify-between items-start mb-8 bg-indigo-50 p-4 rounded-lg border border-indigo-200">
+                            <div>
+                                <h2 class="text-xl font-semibold text-gray-800">Fee Summary</h2>
+                                <p class="text-sm text-gray-500">For Semester: Fall 2025</p>
+                            </div>
+                            <div class="text-sm text-gray-600 mt-4 md:mt-0 md:text-right">
+                                <p><strong>Student Name:</strong> <span id="s_name"></span></p>
+                                <p><strong>Student ID:</strong> <span id="s_id"></span></p>
+                                <p><strong>Course:</strong> <span id="s_course"></span></p>
+                                <p><strong>Email:</strong> <span id="s_email"></span></p>
+                            </div>
+                        </div>
+                        <div id="invoice-details" class="space-y-8"></div>
+                         <div id="ai-helper-container" class="mt-8 text-center hidden">
+                            <button id="ai-helper-btn" class="inline-flex items-center gap-2 py-2 px-4 bg-purple-600 text-white text-sm font-semibold rounded-lg hover:bg-purple-700 transition-colors">
+                                <span class="sparkle">✨</span>
+                                <span>Ask AI Fee Helper</span>
+                            </button>
+                        </div>
+                        <div id="no-dues-message" class="hidden text-center py-12 bg-green-50 rounded-lg border border-green-200">
+                            <i data-feather="check-circle" class="h-16 w-16 text-green-500 mx-auto"></i>
+                            <h3 class="mt-4 text-xl font-semibold text-gray-800">All Dues Cleared!</h3>
+                            <p class="mt-1 text-gray-500">You have no outstanding payments. Great job!</p>
+                        </div>
+                    </div>
+                    <div id="history" class="tab-content">
+                        <h2 class="text-2xl font-semibold text-gray-800">Payment History</h2>
+                        <p class="text-sm text-gray-500 mb-6">A record of all your past transactions.</p>
+                        <div class="mt-8 flow-root"><div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8"><div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8"><table class="min-w-full divide-y divide-gray-300"><thead><tr><th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-0">ID</th><th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Date</th><th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Description</th><th scope="col" class="px-3 py-3.5 text-right text-sm font-semibold text-gray-900">Amount</th><th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-0"><span class="sr-only">Receipt</span></th></tr></thead><tbody id="payment-history-body" class="divide-y divide-gray-200"></tbody></table></div></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Admin Login Gate (Initially Hidden) -->
+        <div id="admin-login-gate" class="hidden flex-grow flex items-center justify-center p-4 bg-gradient-to-br from-indigo-50 via-white to-purple-50">
+            <div class="w-full max-w-md bg-white p-8 rounded-xl shadow-lg relative">
+                <button id="back-to-role-btn-admin" class="absolute top-4 left-4 p-2 rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"><i data-feather="arrow-left" class="h-6 w-6"></i></button>
+                <div class="text-center">
+                    <i data-feather="shield" class="h-12 w-12 mx-auto text-gray-700"></i>
+                    <h1 class="text-2xl font-bold text-gray-800 mt-4">Admin Login</h1>
+                    <p class="text-gray-600 mt-2">Enter credentials to access the dashboard.</p>
+                </div>
+                <div class="mt-6 text-left">
+                    <label for="adminIdInput" class="block text-sm font-medium text-gray-700">Admin ID</label>
+                    <input type="text" id="adminIdInput" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-500 focus:ring-gray-500 sm:text-sm" value="ADMIN">
+                    <label for="adminPasswordInput" class="block text-sm font-medium text-gray-700 mt-4">Password</label>
+                    <input type="password" id="adminPasswordInput" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-gray-500 focus:ring-gray-500 sm:text-sm" placeholder="••••••••">
+                    <button id="adminProceedBtn" class="mt-6 w-full inline-flex justify-center items-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-gray-700 hover:bg-gray-800">
+                        Login
+                    </button>
+                    <p id="admin-error-message" class="text-red-500 text-sm h-5 mt-2 text-center"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard (Initially Hidden) -->
+        <div id="admin-dashboard" class="container mx-auto p-4 md:p-8 max-w-7xl hidden">
+            <header class="mb-8">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <i data-feather="grid" class="h-10 w-10 text-indigo-600"></i>
+                        <div>
+                            <h1 class="text-3xl md:text-4xl font-bold text-gray-800">Admin Dashboard</h1>
+                            <p class="text-gray-500 mt-1">View and manage all student fee records.</p>
+                        </div>
+                    </div>
+                    <button id="admin-logout-btn" title="Logout" class="flex items-center gap-2 py-2 px-4 text-sm text-gray-600 font-medium rounded-lg hover:bg-gray-100 transition-colors">
+                        <i data-feather="log-out" class="h-5 w-5"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </header>
+            <div class="bg-white rounded-xl shadow-lg p-6 md:p-8">
+                <div class="relative max-w-md mb-6">
+                     <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                         <i data-feather="search" class="h-5 w-5 text-gray-400"></i>
+                     </div>
+                     <input type="text" id="admin-search-input" class="block w-full rounded-lg border-gray-300 pl-10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="Search by Student ID or Name...">
+                </div>
+                <div class="overflow-x-auto rounded-lg border">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50"><tr><th class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900">Student ID</th><th class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Name</th><th class="px-3 py-3.5 text-center text-sm font-semibold text-gray-900">Tuition</th><th class="px-3 py-3.5 text-center text-sm font-semibold text-gray-900">Hostel</th><th class="px-3 py-3.5 text-center text-sm font-semibold text-gray-900">Library</th><th class="px-3 py-3.5 text-center text-sm font-semibold text-gray-900">Actions</th></tr></thead>
+                        <tbody id="admin-student-table" class="divide-y divide-gray-200 bg-white"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment & AI Modals -->
+        <div id="modal-container"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 w-full mt-12">
+        <div class="container mx-auto py-12 px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-lg font-semibold text-white mb-4">MIT ADT University</h3>
+                    <p class="text-gray-400">Empowering innovators and leaders of tomorrow through a blend of art, design, and technology.</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-white mb-4">Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html" class="hover:text-white transition-colors">Home</a></li>
+                        <li class="mt-2"><a href="#" class="hover:text-white transition-colors">Academics</a></li>
+                        <li class="mt-2"><a href="#" class="hover:text-white transition-colors">Campus Life</a></li>
+                        <li class="mt-2"><a href="#" class="hover:text-white transition-colors">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-white mb-4">Contact</h3>
+                    <p class="text-gray-400">Loni Kalbhor, Pune</p>
+                    <p class="text-gray-400">Maharashtra, India</p>
+                    <p class="mt-2"><a href="mailto:info@mituniversity.edu.in" class="hover:text-white transition-colors">info@mituniversity.edu.in</a></p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-white mb-4">Follow Us</h3>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors"><i data-feather="facebook"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors"><i data-feather="twitter"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors"><i data-feather="instagram"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors"><i data-feather="linkedin"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-8 border-t border-gray-700 pt-6 text-center text-sm">
+                <p>&copy; 2025 MIT ADT University. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        let studentDatabase = { "ADT23SOCB0514": { name: "KETAN", email: "ketan.s@example.com", phone: "+919876543210", course: "Computer Science", fees: { tuition: { status: "Due", lateFee: 500, items: [{ d: "Tuition Fee", a: 75000 }, { d: "Exam Fee", a: 2000 }] }, hostel: { status: "Due", lateFee: 0, items: [{ d: "Hostel Fee (AC)", a: 40000 }] }, library: { status: "Due", lateFee: 0, items: [{ d: "Annual Fee", a: 1500 }, {d: "Overdue Fine", a: 50}] } }, history: [] }, "ADT23SOCB1314": { name: "VINIT PAL", email: "vinit.p@example.com", phone: "+919123456789", course: "Mechanical Engineering", fees: { tuition: { status: "Paid", lateFee: 0, items: [] }, hostel: { status: "Due", lateFee: 0, items: [{ d: "Hostel Fee (Non-AC)", a: 35000 }] }, library: { status: "Paid", lateFee: 0, items: [] } }, history: [ { id: "TXN1", date: "2025-08-10", type: "Tuition Fee Payment", amount: 72000, items: [{d: "Tuition Fee", a: 72000}] }, { id: "TXN2", date: "2025-08-11", type: "Library Fee Payment", amount: 1500, items: [{d: "Annual Fee", a: 1500}]} ] } };
+        let currentStudentId = null;
+        const ADMIN_PASSWORD = "admin";
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            feather.replace();
+            document.getElementById('admin-login-btn').addEventListener('click', () => showView('admin-login-gate'));
+            document.getElementById('student-login-btn').addEventListener('click', () => showView('student-id-gate'));
+            document.getElementById('back-to-role-btn-student').addEventListener('click', () => showView('role-selection-gate'));
+            document.getElementById('back-to-role-btn-admin').addEventListener('click', () => showView('role-selection-gate'));
+            document.getElementById('admin-logout-btn').addEventListener('click', () => showView('role-selection-gate'));
+            document.getElementById('back-to-gate-btn').addEventListener('click', () => showView('student-id-gate'));
+            document.getElementById('proceedBtn').addEventListener('click', handleGateAccess);
+            document.getElementById('gateStudentIdInput').addEventListener('keypress', e => { if (e.key === 'Enter') handleGateAccess(); });
+            document.getElementById('adminProceedBtn').addEventListener('click', handleAdminLogin);
+            document.getElementById('ai-helper-btn').addEventListener('click', handleAskAiHelper);
+        });
+
+        // --- Gemini API Call ---
+        async function callGemini(prompt, retries = 3, delay = 1000) {
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+            };
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                   if (response.status === 429 && retries > 0) {
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        return callGemini(prompt, retries - 1, delay * 2); 
+                    }
+                    throw new Error(`API Error: ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                return result.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I couldn't generate a response. Please try again.";
+            } catch (error) {
+                console.error("Gemini API call failed:", error);
+                 if (retries > 0) {
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return callGemini(prompt, retries - 1, delay * 2);
+                }
+                return "An error occurred while contacting the AI helper.";
+            }
+        }
+
+
+        function showView(viewId) {
+            ['role-selection-gate', 'student-id-gate', 'main-portal', 'admin-login-gate', 'admin-dashboard'].forEach(id => {
+                const element = document.getElementById(id);
+                if (!element) return;
+                if (id === 'main-portal' || id === 'admin-dashboard') {
+                    element.classList.add('hidden');
+                } else {
+                    element.classList.add('hidden');
+                    element.classList.remove('flex-grow', 'flex');
+                }
+            });
+            
+            const viewToShow = document.getElementById(viewId);
+            if (!viewToShow) return;
+            viewToShow.classList.remove('hidden');
+            if (viewId !== 'main-portal' && viewId !== 'admin-dashboard') {
+                viewToShow.classList.add('flex-grow', 'flex');
+            }
+            
+            if(viewId === 'admin-dashboard') initializeAdminApp();
+            setTimeout(() => feather.replace(), 0);
+        }
+
+        function handleAdminLogin() {
+            const password = document.getElementById('adminPasswordInput').value;
+            if (password === ADMIN_PASSWORD) {
+                document.getElementById('admin-error-message').textContent = '';
+                showView('admin-dashboard');
+            } else {
+                document.getElementById('admin-error-message').textContent = 'Incorrect password.';
+            }
+        }
+
+        function handleGateAccess() {
+            const studentId = document.getElementById('gateStudentIdInput').value.trim().toUpperCase();
+            if (studentDatabase[studentId]) {
+                currentStudentId = studentId;
+                showView('main-portal');
+                initializeStudentApp();
+            } else {
+                document.getElementById('gate-error-message').textContent = 'Invalid Student ID.';
+            }
+        }
+        
+        function initializeStudentApp() {
+            feather.replace();
+            document.getElementById('tab-buttons').addEventListener('click', handleTabSwitch);
+            document.getElementById('invoice-details').addEventListener('click', handlePaymentButtonClick);
+            document.getElementById('payment-history-body').addEventListener('click', (e) => handleReceiptDownload(e));
+            populateFeeDetails();
+        }
+        
+        function populateFeeDetails() {
+            const studentData = studentDatabase[currentStudentId];
+            document.getElementById('s_name').textContent = studentData.name;
+            document.getElementById('s_id').textContent = currentStudentId;
+            document.getElementById('s_course').textContent = studentData.course;
+            document.getElementById('s_email').textContent = studentData.email;
+
+
+            const invoiceContainer = document.getElementById('invoice-details');
+            invoiceContainer.innerHTML = '';
+            let totalDues = 0;
+
+            const feeCategories = [ { key: 'tuition', title: 'Tuition & Exam Fees', icon: 'award' }, { key: 'hostel', title: 'Hostel Fees', icon: 'home' }, { key: 'library', title: 'Library Fees & Fines', icon: 'book' } ];
+
+            feeCategories.forEach(cat => {
+                const feeData = studentData.fees[cat.key];
+                if (!feeData) return;
+                const subtotal = feeData.items.reduce((sum, item) => sum + item.a, 0);
+                const total = subtotal + feeData.lateFee;
+                if(feeData.status !== 'Paid') totalDues += total;
+
+                const card = document.createElement('div');
+                card.className = `border rounded-lg p-6 ${feeData.status === 'Paid' ? 'bg-green-50 border-green-200' : 'bg-white shadow-sm'}`;
+                
+                let itemsHtml = feeData.items.map(item => `<tr><td class="py-2 pr-3 text-sm text-gray-600">${item.d}</td><td class="py-2 pl-3 text-right text-sm text-gray-800">₹${item.a.toLocaleString('en-IN')}</td></tr>`).join('');
+                let footerHtml = `<tfoot>${feeData.lateFee > 0 ? `<tr><th class="pt-2 pr-3 text-left text-sm font-normal text-gray-600">Late Fee</th><td class="pt-2 pl-3 text-right text-sm text-red-600">₹${feeData.lateFee.toLocaleString('en-IN')}</td></tr>` : ''}<tr class="border-t"><th class="pt-2 pr-3 text-left text-base font-semibold text-gray-900">Total</th><td class="pt-2 pl-3 text-right text-base font-semibold text-gray-900">₹${total.toLocaleString('en-IN')}</td></tr></tfoot>`;
+                let headerHtml = `<div class="md:flex md:justify-between items-center"><div><h3 class="text-lg font-semibold text-gray-800 flex items-center"><i data-feather="${cat.icon}" class="h-5 w-5 mr-3 text-indigo-600"></i> ${cat.title}</h3></div>${feeData.status === 'Paid' ? `<div class="flex items-center gap-2 text-green-700 mt-2 md:mt-0"><i data-feather="check-circle" class="h-5 w-5"></i> <p class="font-semibold">Paid</p></div>` : `<button data-fee-type="${cat.key}" class="pay-now-btn mt-3 md:mt-0 inline-flex items-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">Pay Now</button>`}</div>`;
+
+                card.innerHTML = feeData.status !== 'Paid' ? `${headerHtml}<div class="mt-4 flow-root"><table class="min-w-full">${itemsHtml}${footerHtml}</table></div>` : headerHtml;
+                invoiceContainer.appendChild(card);
+            });
+            
+            document.getElementById('no-dues-message').classList.toggle('hidden', totalDues > 0);
+            document.getElementById('invoice-details').classList.toggle('hidden', totalDues === 0);
+            document.getElementById('ai-helper-container').classList.toggle('hidden', totalDues === 0);
+            
+            populateHistory();
+            feather.replace();
+        }
+
+        function populateHistory(){const t=document.getElementById("payment-history-body");t.innerHTML="";studentDatabase[currentStudentId].history.sort(((t,e)=>new Date(e.date)-new Date(t.date))).forEach((e=>{t.innerHTML+=`<tr><td class="py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-0">${e.id}</td><td class="px-3 py-4 text-sm text-gray-500">${e.date}</td><td class="px-3 py-4 text-sm text-gray-500">${e.type}</td><td class="px-3 py-4 text-right text-sm text-gray-500">₹${e.amount.toLocaleString("en-IN")}</td><td class="relative py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-0"><button class="download-receipt-btn text-indigo-600 hover:text-indigo-900" data-txnid="${e.id}">Download</button></td></tr>`}))}
+        function handleTabSwitch(t){const e=t.target.closest(".tab-button");e&&(document.querySelectorAll(".tab-button").forEach((t=>t.classList.remove("active"))),e.classList.add("active"),document.querySelectorAll(".tab-content").forEach((t=>t.classList.remove("active"))),document.getElementById(e.dataset.tab).classList.add("active"))}
+        function handlePaymentButtonClick(e){
+            if(e.target.classList.contains("pay-now-btn")){
+                const feeType = e.target.dataset.feeType;
+                const studentData = studentDatabase[currentStudentId];
+                const feeData = studentData.fees[feeType];
+                const total = feeData.items.reduce(((sum, item) => sum + item.a), 0) + feeData.lateFee;
+                showPaymentOptions(feeType, total);
+            }
+        }
+        
+        function showPaymentOptions(feeType, total) {
+            const container = document.getElementById('modal-container');
+            container.innerHTML = `<div id="payment-options-modal" class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center z-50 p-4">
+                <div class="bg-white rounded-lg shadow-xl p-8 w-full max-w-sm animate-fadeIn">
+                    <h3 class="text-xl font-medium text-gray-900 text-center">Select Payment Method</h3>
+                    <p class="text-center text-gray-500 text-sm mt-1">Amount to Pay: <span class="font-bold text-gray-800">₹${total.toLocaleString('en-IN')}</span></p>
+                    <div class="mt-6 space-y-3">
+                        <button data-method="qr" class="payment-method-btn w-full flex items-center gap-3 py-3 px-4 border rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-all"><i data-feather="smartphone" class="text-indigo-600"></i>UPI / QR Code</button>
+                        <button data-method="card" class="payment-method-btn w-full flex items-center gap-3 py-3 px-4 border rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-all"><i data-feather="credit-card" class="text-indigo-600"></i>Credit/Debit Card</button>
+                        <button data-method="netbanking" class="payment-method-btn w-full flex items-center gap-3 py-3 px-4 border rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-all"><i data-feather="grid" class="text-indigo-600"></i>Net Banking</button>
+                    </div>
+                    <button id="cancel-options-btn" class="mt-6 w-full text-sm text-gray-600 hover:text-gray-800">Cancel</button>
+                </div>
+            </div>`;
+            feather.replace();
+            document.querySelectorAll('.payment-method-btn').forEach(btn => btn.addEventListener('click', (e) => {
+                const method = e.currentTarget.dataset.method;
+                showPaymentModal(feeType, total, method);
+            }));
+            document.getElementById('cancel-options-btn').addEventListener('click', () => {
+                container.innerHTML = '';
+            });
+        }
+        
+        function showPaymentModal(feeType, total, method) {
+             const container = document.getElementById('modal-container');
+             let modalContent = '';
+             let title = '';
+
+             if (method === 'qr') {
+                 title = 'Scan to Pay with UPI';
+                 const upiUrl = `upi://pay?pa=fake-college-upi@okhdfcbank&pn=College%20ERP&am=${total}&cu=INR&tn=${feeType}Fee${currentStudentId}`;
+                 const qrImgSrc = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+                 modalContent = `<img src="${qrImgSrc}" alt="QR Code" class="mx-auto border rounded-lg"><p class="text-sm text-gray-500 mt-4">Scan the QR code with any UPI app.</p>`;
+             } else if (method === 'card') {
+                 title = 'Enter Card Details';
+                 modalContent = `<div class="text-left space-y-3"><label class="text-sm font-medium text-gray-700">Card Number</label><input class="w-full border rounded-md p-2" placeholder="0000 0000 0000 0000"><div class="flex gap-3"><input class="w-1/2 border rounded-md p-2" placeholder="MM / YY"><input class="w-1/2 border rounded-md p-2" placeholder="CVC"></div></div>`;
+             } else if (method === 'netbanking') {
+                 title = 'Select Your Bank';
+                 modalContent = `<select class="w-full border rounded-md p-2"><option>State Bank of India</option><option>HDFC Bank</option><option>ICICI Bank</option><option>Axis Bank</option></select><p class="text-xs text-gray-500 mt-2">You will be redirected to the bank's page.</p>`;
+             }
+
+             container.innerHTML = `<div id="payment-process-modal" class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center z-50 p-4">
+                 <div class="relative bg-white rounded-lg shadow-xl p-5 w-full max-w-sm animate-fadeIn">
+                     <div class="text-center">
+                         <h3 class="text-lg font-medium text-gray-900">${title}</h3>
+                         <div class="mt-4 px-7 py-3">${modalContent}</div>
+                         <p class="mt-2 font-bold text-lg">Amount: <span>₹${total.toLocaleString('en-IN')}</span></p>
+                     </div>
+                     <div class="items-center px-4 py-3 mt-2">
+                         <button id="confirm-payment-btn" class="px-4 py-2 bg-green-600 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-green-700">Confirm Payment</button>
+                         <button id="cancel-payment-btn" class="mt-2 text-sm text-gray-600 hover:text-gray-800 w-full">Cancel</button>
+                     </div>
+                 </div>
+               </div>`;
+             
+             document.getElementById('confirm-payment-btn').addEventListener('click', () => handleConfirmPayment(feeType), { once: true });
+             document.getElementById('cancel-payment-btn').addEventListener('click', () => container.innerHTML = '', { once: true });
+        }
+
+        function handleConfirmPayment(feeType) {
+            const studentData = studentDatabase[currentStudentId];
+            const feeData = studentData.fees[feeType];
+            const totalAmount = feeData.items.reduce((sum, item) => sum + item.a, 0) + feeData.lateFee;
+            const itemsPaid = [...feeData.items];
+            if (feeData.lateFee > 0) {
+                itemsPaid.push({ d: "Late Fee", a: feeData.lateFee });
+            }
+
+            const newTransaction = {
+                id: `TXN${Date.now()}`,
+                date: new Date().toISOString().split('T')[0],
+                type: `${feeType.charAt(0).toUpperCase() + feeType.slice(1)} Fee Payment`,
+                amount: totalAmount,
+                items: itemsPaid
+            };
+
+            studentData.history.push(newTransaction);
+            feeData.items = [];
+            feeData.lateFee = 0;
+            feeData.status = "Paid";
+            
+            showPaymentSuccess(newTransaction);
+            populateFeeDetails();
+        }
+
+        function showPaymentSuccess(transaction) {
+            const studentData = studentDatabase[currentStudentId];
+            const container = document.getElementById('modal-container');
+            const modalContent = `
+                <div id="success-modal" class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center z-50 p-4">
+                    <div class="bg-white rounded-lg shadow-xl p-8 w-full max-w-md text-center animate-fadeIn">
+                        <div class="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+                            <i data-feather="check" class="h-6 w-6 text-green-600"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 mt-4">Payment Successful!</h3>
+                        <p class="mt-2 text-gray-600">Your payment of <strong>₹${transaction.amount.toLocaleString('en-IN')}</strong> has been processed.</p>
+                        <div class="mt-6 space-y-3 text-sm">
+                            <p class="flex items-center justify-center gap-2 text-gray-700"><i data-feather="mail" class="h-4 w-4 text-gray-500"></i> A receipt has been sent to ${studentData.email}.</p>
+                            <p class="flex items-center justify-center gap-2 text-gray-700"><i data-feather="message-square" class="h-4 w-4 text-gray-500"></i> A confirmation has been sent to your WhatsApp (${studentData.phone}).</p>
+                        </div>
+                        <div class="mt-8 flex flex-col sm:flex-row gap-3">
+                            <button id="download-success-receipt" class="w-full inline-flex justify-center items-center py-2 px-4 border border-indigo-600 shadow-sm text-sm font-medium rounded-md text-indigo-600 bg-white hover:bg-indigo-50">Download Receipt</button>
+                            <button id="close-success-modal" class="w-full inline-flex justify-center items-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">Done</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = modalContent;
+            feather.replace();
+
+            document.getElementById('close-success-modal').addEventListener('click', () => {
+                container.innerHTML = '';
+            });
+             document.getElementById('download-success-receipt').addEventListener('click', () => {
+                handleReceiptDownload(null, transaction.id);
+            });
+        }
+        
+        function handleReceiptDownload(event, txnId = null) {
+            let transactionId = txnId;
+            if (event && event.target.classList.contains("download-receipt-btn")) {
+                transactionId = event.target.dataset.txnid;
+            }
+            
+            if (transactionId) {
+                const studentData = studentDatabase[currentStudentId];
+                const transaction = studentData.history.find(t => t.id === transactionId);
+                if (transaction) {
+                    const receiptWindow = window.open('', '_blank');
+                    const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=TransactionID:${transaction.id}`;
+                    const itemsHtml = transaction.items.map(item => `<tr><td style="padding: 8px; border-bottom: 1px solid #eee;">${item.d}</td><td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">₹${item.a.toLocaleString("en-IN")}</td></tr>`).join('');
+                    const receiptHtml = `<html><head><title>Receipt ${transaction.id}</title><style>body{font-family: sans-serif; margin: 2rem;} .container{max-width: 600px; margin: auto; border: 1px solid #ccc; padding: 2rem;} table{width: 100%; border-collapse: collapse;} h1, h2, p {margin: 0 0 1rem 0;}</style></head><body><div class="container"><h1>Payment Receipt</h1><p><strong>Transaction ID:</strong> ${transaction.id}</p><p><strong>Payment Date:</strong> ${transaction.date}</p><hr style="margin: 1rem 0;"><h2>Bill To:</h2><p>${studentData.name}</p><p>Student ID: ${currentStudentId}</p><br><table><thead><tr><th style="text-align: left;">Description</th><th style="text-align: right;">Amount</th></tr></thead><tbody>${itemsHtml}</tbody><tfoot><tr style="border-top: 2px solid #333;"><td style="padding: 8px; font-weight: bold;">Total Paid</td><td style="padding: 8px; font-weight: bold; text-align: right;">₹${transaction.amount.toLocaleString("en-IN")}</td></tr></tfoot></table><div style="margin-top: 2rem; text-align: center;"><img id="receipt-qr-code" src="${qrCodeUrl}" alt="Verification QR Code"><p style="font-size: 0.8rem; color: #777;">Scan to verify</p></div><p style="margin-top: 2rem; text-align: center; font-size: 0.8rem; color: #777;">This is a computer-generated receipt.</p></div></body></html>`;
+                    receiptWindow.document.write(receiptHtml);
+                    receiptWindow.document.close();
+                    const qrImg = receiptWindow.document.getElementById('receipt-qr-code');
+                    qrImg.onload = () => {
+                        receiptWindow.print();
+                    };
+                }
+            }
+        }
+        
+        function initializeAdminApp() {
+            feather.replace();
+            renderAdminTable(studentDatabase);
+            document.getElementById('admin-search-input').addEventListener('input', e => {
+                const searchTerm = e.target.value.toLowerCase();
+                const filteredData = Object.entries(studentDatabase).filter(([id, data]) => 
+                    id.toLowerCase().includes(searchTerm) || data.name.toLowerCase().includes(searchTerm)
+                );
+                renderAdminTable(Object.fromEntries(filteredData));
+            });
+            document.getElementById('admin-student-table').addEventListener('click', (e) => {
+                if(e.target.closest('.generate-reminder-btn')) {
+                    const studentId = e.target.closest('.generate-reminder-btn').dataset.studentid;
+                    handleGenerateReminder(studentId);
+                }
+            });
+        }
+
+        function renderAdminTable(data) {
+            const tableBody = document.getElementById('admin-student-table');
+            tableBody.innerHTML = '';
+            for (const studentId in data) {
+                const student = data[studentId];
+                const dueFees = Object.keys(student.fees).filter(key => student.fees[key].status === 'Due');
+                
+                const actionButton = dueFees.length > 0
+                    ? `<button data-studentid="${studentId}" class="generate-reminder-btn flex items-center gap-1 text-xs text-purple-600 hover:text-purple-900 font-semibold"><span class="sparkle">✨</span> Generate Reminder</button>`
+                    : `<span class="text-xs text-gray-400">No Dues</span>`;
+
+                const feeStatusHtml = (feeType) => {
+                    const status = student.fees[feeType]?.status || 'N/A';
+                    const colorClass = status === 'Paid' ? 'bg-green-100 text-green-800' : (status === 'Due' ? 'bg-red-100 text-red-800' : 'bg-gray-100 text-gray-800');
+                    return `<span class="px-2 py-1 text-xs font-medium rounded-full ${colorClass}">${status}</span>`;
+                };
+                tableBody.innerHTML += `<tr class="hover:bg-gray-50">
+                    <td class="py-4 pl-4 pr-3 text-sm font-medium text-gray-900">${studentId}</td>
+                    <td class="px-3 py-4 text-sm text-gray-500">${student.name}</td>
+                    <td class="px-3 py-4 text-sm text-center">${feeStatusHtml('tuition')}</td>
+                    <td class="px-3 py-4 text-sm text-center">${feeStatusHtml('hostel')}</td>
+                    <td class="px-3 py-4 text-sm text-center">${feeStatusHtml('library')}</td>
+                    <td class="px-3 py-4 text-sm text-center">${actionButton}</td>
+                </tr>`;
+            }
+        }
+        
+        // --- Gemini Feature Functions ---
+        function showAiModal(title, content) {
+            const container = document.getElementById('modal-container');
+            container.innerHTML = `
+                <div id="ai-modal" class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center z-50 p-4">
+                    <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-2xl animate-fadeIn relative">
+                         <button id="close-ai-modal" class="absolute top-4 right-4 p-2 rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600"><i data-feather="x" class="h-5 w-5"></i></button>
+                        <h3 class="text-xl font-semibold text-gray-900 flex items-center gap-2"><span class="sparkle">✨</span> ${title}</h3>
+                        <div id="ai-modal-content" class="mt-4 text-gray-600 prose prose-sm max-w-none">${content}</div>
+                    </div>
+                </div>`;
+            feather.replace();
+            document.getElementById('close-ai-modal').addEventListener('click', () => container.innerHTML = '');
+        }
+        
+        const loadingSpinner = `<div class="flex justify-center items-center p-8"><div class="loading-spinner w-8 h-8 border-4 rounded-full"></div></div>`;
+
+        async function handleAskAiHelper() {
+            const studentData = studentDatabase[currentStudentId];
+            const dueFees = Object.entries(studentData.fees)
+                                  .filter(([key, value]) => value.status === 'Due')
+                                  .map(([key, value]) => {
+                                      const total = value.items.reduce((sum, item) => sum + item.a, 0) + value.lateFee;
+                                      return `${key.charAt(0).toUpperCase() + key.slice(1)}: ₹${total.toLocaleString('en-IN')}`;
+                                  }).join(', ');
+
+            if (!dueFees) return;
+            showAiModal("AI Fee Helper", loadingSpinner);
+
+            const prompt = `Act as a friendly and helpful college financial advisor. A student has the following outstanding fees: ${dueFees}. 
+            Please provide a concise, well-formatted response using markdown that includes:
+            1.  A simple explanation of the fee breakdown.
+            2.  Two or three practical tips for managing finances to pay these fees.
+            3.  A brief, encouraging note about the importance of clearing dues on time.
+            4.  A sample email draft (under a "Sample Email" heading) that the student can send to the accounts department if they have questions. Address it to "Accounts Department".`;
+            
+            const response = await callGemini(prompt);
+            document.getElementById('ai-modal-content').innerHTML = response.replace(/\n/g, '<br>');
+        }
+        
+        async function handleGenerateReminder(studentId) {
+             const studentData = studentDatabase[studentId];
+             const dueFees = Object.entries(studentData.fees)
+                                   .filter(([_, value]) => value.status === 'Due')
+                                   .map(([key, _]) => key)
+                                   .join(', ');
+
+            if (!dueFees) return;
+            showAiModal("Generate Due Reminder", loadingSpinner);
+
+            const prompt = `Act as a college administrator. Draft a polite but firm fee reminder message for a student.
+            Student Name: ${studentData.name}
+            Outstanding Fees: ${dueFees}.
+            The message should be concise, professional, and clearly state that payment is required soon to avoid further penalties. Do not include specific amounts. Just mention the fee categories. Start with "Dear ${studentData.name}," and end with "Sincerely, College Administration".`;
+
+            const response = await callGemini(prompt);
+             document.getElementById('ai-modal-content').innerHTML = `<textarea class="w-full h-48 p-2 border rounded-md bg-gray-50">${response}</textarea><button onclick="navigator.clipboard.writeText(this.previousElementSibling.value)" class="mt-2 text-sm text-indigo-600 font-semibold">Copy Text</button>`;
+        }
+    </script>
+</body>
+</html> 

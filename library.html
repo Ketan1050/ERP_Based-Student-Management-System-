@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Library Management - College ERP</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Feather Icons for a cleaner UI -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .tab-content { display: none; animation: fadeIn 0.5s; }
+        .tab-content.active { display: block; }
+        .tab-button.active {
+            border-color: #4f46e5; /* indigo-600 */
+            color: #4f46e5;
+            background-color: #eef2ff; /* indigo-50 */
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .book-card, .role-card {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .book-card:hover, .role-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen bg-slate-50">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+             <div class="flex items-center">
+                <img src="C:\Users\Ketan\OneDrive\Desktop\SIH\frontend\download.png" alt="College Logo" class="h-12 w-auto">
+             </div>
+             <div class="text-center">
+                <h1 class="text-3xl md:text-4xl font-bold">MIT ADT UNIVERSITY</h1>
+                <p class="text-md md:text-lg text-indigo-200">A LEAP TOWARD WORLD CLASS EDUCATION</p>
+             </div>
+             <div class="w-24"></div> <!-- Spacer -->
+        </div>
+    </header>
+    
+    <!-- Main Content Area -->
+    <main class="flex-grow flex flex-col">
+        <!-- Role Selection Gate -->
+        <div id="role-selection-gate" class="flex-grow flex items-center justify-center p-4">
+            <div class="w-full max-w-2xl text-center">
+                <i data-feather="book-open" class="h-16 w-16 mx-auto text-indigo-500"></i>
+                <h1 class="text-3xl font-bold text-gray-800 mt-4">Library Management System</h1>
+                <p class="text-gray-600 mt-2">Please select your role to continue.</p>
+                <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Student Role Card -->
+                    <div id="select-student-role" class="role-card p-8 bg-white rounded-xl shadow-lg cursor-pointer">
+                        <i data-feather="user" class="h-12 w-12 mx-auto text-indigo-500"></i>
+                        <h2 class="text-2xl font-bold text-gray-800 mt-4">Student</h2>
+                        <p class="text-gray-500 mt-2">Access catalog, view issued books, and pay fines.</p>
+                    </div>
+                    <!-- Admin Role Card -->
+                    <div id="select-admin-role" class="role-card p-8 bg-white rounded-xl shadow-lg cursor-pointer">
+                        <i data-feather="settings" class="h-12 w-12 mx-auto text-indigo-500"></i>
+                        <h2 class="text-2xl font-bold text-gray-800 mt-4">Admin</h2>
+                        <p class="text-gray-500 mt-2">Manage books and library operations.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student ID Gate (Initially Hidden) -->
+        <div id="student-id-gate" class="hidden flex-grow flex items-center justify-center p-4">
+            <div class="w-full max-w-md bg-white p-8 rounded-xl shadow-lg text-center">
+                <button class="back-to-role-selection block mb-4 text-gray-500 hover:text-indigo-600"><i data-feather="arrow-left" class="inline-block"></i> Back</button>
+                <i data-feather="book" class="h-12 w-12 mx-auto text-indigo-500"></i>
+                <h1 class="text-2xl font-bold text-gray-800 mt-4">Student Portal Access</h1>
+                <p class="text-gray-600 mt-2">Please enter your Student ID to continue.</p>
+                <div class="mt-6">
+                    <input type="text" id="gateStudentIdInput" class="text-center tracking-wider font-semibold block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="e.g., ADT23SOCB0514">
+                    <button id="proceedBtn" class="mt-4 w-full inline-flex justify-center items-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">
+                        Proceed
+                    </button>
+                    <p id="gate-error-message" class="text-red-500 text-sm h-5 mt-2"></p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Admin Login Gate (Initially Hidden) -->
+        <div id="admin-login-gate" class="hidden flex-grow flex items-center justify-center p-4">
+             <div class="w-full max-w-md bg-white p-8 rounded-xl shadow-lg text-center">
+                <button class="back-to-role-selection block mb-4 text-gray-500 hover:text-indigo-600"><i data-feather="arrow-left" class="inline-block"></i> Back</button>
+                <i data-feather="shield" class="h-12 w-12 mx-auto text-indigo-500"></i>
+                <h1 class="text-2xl font-bold text-gray-800 mt-4">Admin Login</h1>
+                <p class="text-gray-600 mt-2">Enter your credentials to access the admin panel.</p>
+                <div class="mt-6 text-left">
+                    <div>
+                        <label for="adminUsername" class="block text-sm font-medium text-gray-700">Username</label>
+                        <input type="text" id="adminUsername" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" value="ADMIN">
+                    </div>
+                    <div class="mt-4">
+                        <label for="adminPassword" class="block text-sm font-medium text-gray-700">Password</label>
+                        <input type="password" id="adminPassword" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" value="password123">
+                    </div>
+                    <button id="adminLoginBtn" class="mt-6 w-full inline-flex justify-center items-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">
+                        Login
+                    </button>
+                    <p id="admin-error-message" class="text-red-500 text-sm h-5 mt-2 text-center"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Student Portal (Initially Hidden) -->
+        <div id="student-portal" class="container mx-auto p-4 md:p-8 max-w-7xl hidden">
+            <header class="mb-8">
+                 <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-4">
+                        <h1 class="text-3xl md:text-4xl font-bold text-gray-800">Library Portal</h1>
+                    </div>
+                     <button id="student-logout-btn" title="Logout" class="p-2 rounded-full hover:bg-gray-200 transition-colors">
+                         <i data-feather="log-out" class="h-6 w-6 text-gray-600"></i>
+                     </button>
+                 </div>
+                 <p class="text-gray-500 mt-1">Search, issue, and manage your library books.</p>
+            </header>
+            <div class="bg-white rounded-xl shadow-lg">
+                <div class="border-b border-gray-200 px-6 pt-4">
+                    <nav class="-mb-px flex flex-wrap gap-x-6" id="student-tab-buttons">
+                        <button data-tab="search" class="tab-button active group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm"><i data-feather="search" class="mr-2 h-5 w-5"></i> Search Catalog</button>
+                        <button data-tab="dashboard" class="tab-button group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"><i data-feather="book-open" class="mr-2 h-5 w-5"></i> My Dashboard</button>
+                        <button data-tab="fines" class="tab-button group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"><i data-feather="dollar-sign" class="mr-2 h-5 w-5"></i> Fines & Dues</button>
+                    </nav>
+                </div>
+                <div id="student-tab-contents" class="p-6 md:p-8">
+                    <div id="search" class="tab-content active">
+                        <h2 class="text-2xl font-semibold text-gray-700 mb-4">Find Your Next Read</h2>
+                        <div class="mb-6"><div class="relative"><div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3"><i data-feather="search" class="h-5 w-5 text-gray-400"></i></div><input type="search" id="bookSearchInput" class="block w-full rounded-lg border-gray-300 pl-10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" placeholder="Search by title, author, or ISBN..."></div></div>
+                        <div id="book-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+                        <div id="no-results" class="text-center py-10 text-gray-500 hidden"><i data-feather="alert-circle" class="mx-auto h-12 w-12"></i><p class="mt-4">No books found matching your search.</p></div>
+                    </div>
+                    <div id="dashboard" class="tab-content">
+                        <h2 class="text-2xl font-semibold text-gray-700 mb-2">My Library Dashboard</h2>
+                        <p class="text-sm text-gray-500 mb-6">Student ID: <span id="dashboard-student-id"></span></p>
+                        <div class="mb-8"><h3 class="text-lg font-medium text-gray-900 mb-3">Currently Issued Books</h3><div id="issued-books-list" class="space-y-4"></div><div id="no-issued-books" class="text-center py-8 bg-gray-50 rounded-lg text-gray-500 hidden"><i data-feather="book" class="mx-auto h-10 w-10"></i><p class="mt-3">You have no books currently issued.</p></div></div>
+                        <div><h3 class="text-lg font-medium text-gray-900 mb-3">Borrowing History</h3><div class="flow-root"><ul id="borrowing-history-list" role="list" class="-mb-8"></ul></div></div>
+                    </div>
+                    <div id="fines" class="tab-content">
+                        <h2 class="text-2xl font-semibold text-gray-700 mb-4">Outstanding Fines</h2>
+                        <div id="fines-list"></div>
+                        <div id="no-fines" class="text-center py-8 bg-green-50 rounded-lg text-green-700 hidden"><i data-feather="check-circle" class="mx-auto h-10 w-10"></i><p class="mt-3 font-medium">You have no outstanding fines. Great job!</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Admin Portal (Initially Hidden) -->
+        <div id="admin-portal" class="container mx-auto p-4 md:p-8 max-w-7xl hidden">
+            <header class="mb-8">
+                 <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-4">
+                         <h1 class="text-3xl md:text-4xl font-bold text-gray-800">Admin Panel</h1>
+                    </div>
+                     <button id="admin-logout-btn" title="Logout" class="p-2 rounded-full hover:bg-gray-200 transition-colors">
+                         <i data-feather="log-out" class="h-6 w-6 text-gray-600"></i>
+                     </button>
+                 </div>
+                 <p class="text-gray-500 mt-1">Manage library resources and operations.</p>
+            </header>
+            <div class="bg-white rounded-xl shadow-lg">
+                <div class="border-b border-gray-200 px-6 pt-4">
+                    <nav class="-mb-px flex flex-wrap gap-x-6" id="admin-tab-buttons">
+                        <button data-tab="manage-books" class="tab-button active group inline-flex items-center py-4 px-1 border-b-2 font-medium text-sm"><i data-feather="book" class="mr-2 h-5 w-5"></i> Manage Books</button>
+                    </nav>
+                </div>
+                <div id="admin-tab-contents" class="p-6 md:p-8">
+                    <div id="manage-books" class="tab-content active">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-2xl font-semibold text-gray-700">Book Catalog</h2>
+                            <button id="add-book-btn" class="inline-flex items-center gap-2 py-2 px-4 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700">
+                                <i data-feather="plus" class="h-5 w-5"></i> Add New Book
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Author</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ISBN</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-book-table-body" class="bg-white divide-y divide-gray-200">
+                                    <!-- Book rows will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- QR Code Payment Modal -->
+    <div id="qr-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white"><div class="mt-3 text-center"><h3 class="text-lg leading-6 font-medium text-gray-900">Scan to Pay Library Fine</h3><div class="mt-2 px-7 py-3"><img id="qr-code-img" src="" alt="QR Code" class="mx-auto border rounded-lg"><p class="text-sm text-gray-500 mt-4">Scan the QR code with any UPI app.</p><p class="mt-2 font-bold text-lg">Amount: <span id="qr-amount"></span></p></div><div class="items-center px-4 py-3"><button id="confirm-payment-btn" class="px-4 py-2 bg-green-500 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-green-600">I Have Paid</button><button id="cancel-payment-btn" class="mt-2 text-sm text-gray-600 hover:text-gray-800">Cancel</button></div></div></div>
+    </div>
+
+    <!-- Add/Edit Book Modal -->
+    <div id="book-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-10 mx-auto p-5 border w-full max-w-lg shadow-lg rounded-md bg-white">
+            <form id="book-form">
+                <h3 id="book-modal-title" class="text-lg leading-6 font-medium text-gray-900 mb-4">Add New Book</h3>
+                <input type="hidden" id="book-id-input">
+                <div class="space-y-4">
+                    <div>
+                        <label for="book-title" class="block text-sm font-medium text-gray-700">Title</label>
+                        <input type="text" id="book-title" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="book-author" class="block text-sm font-medium text-gray-700">Author</label>
+                        <input type="text" id="book-author" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="book-isbn" class="block text-sm font-medium text-gray-700">ISBN</label>
+                        <input type="text" id="book-isbn" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="book-cover" class="block text-sm font-medium text-gray-700">Cover Image URL</label>
+                        <input type="url" id="book-cover" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                    </div>
+                </div>
+                <div class="mt-6 flex justify-end gap-3">
+                    <button type="button" id="cancel-book-modal" class="py-2 px-4 bg-gray-200 text-gray-800 font-medium rounded-md hover:bg-gray-300">Cancel</button>
+                    <button type="submit" id="save-book-btn" class="py-2 px-4 bg-indigo-600 text-white font-medium rounded-md hover:bg-indigo-700">Save Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 w-full mt-12">
+      
+            <div class="mt-8 border-gray-700 pt-6 text-center text-sm">
+                <p>&copy; 2025 MIT ADT University. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+
+    <script>
+        // --- SIMULATED LIBRARY DATABASE ---
+        let bookCatalog = [ { id: 1, title: "Database System Concepts", author: "Silberschatz, Korth", isbn: "978-0073523323", status: "Available", cover: "https://placehold.co/300x400/6366f1/white?text=Database\\nSystems" }, { id: 2, title: "Operating System Concepts", author: "Silberschatz, Galvin", isbn: "978-1118063330", status: "Available", cover: "https://placehold.co/300x400/8b5cf6/white?text=Operating\\nSystems" }, { id: 3, title: "Introduction to Algorithms", author: "Cormen, Leiserson", isbn: "978-0262033848", status: "Issued", cover: "https://placehold.co/300x400/ec4899/white?text=Algorithms" }, { id: 4, title: "Artificial Intelligence", author: "Russell, Norvig", isbn: "978-0136042594", status: "Available", cover: "https://placehold.co/300x400/f59e0b/white?text=AI" }, { id: 5, title: "Clean Code", author: "Robert C. Martin", isbn: "978-0132350884", status: "Available", cover: "https://placehold.co/300x400/10b981/white?text=Clean\\nCode" }, { id: 6, title: "The Pragmatic Programmer", author: "Hunt, Thomas", isbn: "978-0201616224", status: "Issued", cover: "https://placehold.co/300x400/3b82f6/white?text=Pragmatic\\nProgrammer" } ];
+        let studentDatabase = { "ADT23SOCB0514": { name: "KETAN", issuedBooks: [ { bookId: 3, issueDate: "2025-08-20", dueDate: "2025-09-03" }, { bookId: 6, issueDate: "2025-09-01", dueDate: "2025-09-15" } ], history: [ { bookId: 2, action: "Returned", date: "2025-08-15" }, { bookId: 2, action: "Issued", date: "2025-08-01" } ] }, "2024ME205": { name: "Jane Smith", issuedBooks: [], history: [] } };
+        const adminDatabase = { "ADMIN": "password123" };
+        let currentStudentId = null;
+
+        // --- GENERAL SETUP & NAVIGATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            feather.replace();
+            
+            // Role selection
+            document.getElementById('select-student-role').addEventListener('click', showStudentLogin);
+            document.getElementById('select-admin-role').addEventListener('click', showAdminLogin);
+            document.querySelectorAll('.back-to-role-selection').forEach(btn => btn.addEventListener('click', showRoleSelection));
+            
+            // Student login
+            document.getElementById('proceedBtn').addEventListener('click', handleStudentLogin);
+            document.getElementById('gateStudentIdInput').addEventListener('keypress', e => { if (e.key === 'Enter') handleStudentLogin(); });
+
+            // Admin login
+            document.getElementById('adminLoginBtn').addEventListener('click', handleAdminLogin);
+            document.getElementById('adminPassword').addEventListener('keypress', e => { if (e.key === 'Enter') handleAdminLogin(); });
+
+            // Logout buttons
+            document.getElementById('student-logout-btn').addEventListener('click', logout);
+            document.getElementById('admin-logout-btn').addEventListener('click', logout);
+        });
+
+        function showRoleSelection() {
+            document.getElementById('student-id-gate').classList.add('hidden');
+            document.getElementById('admin-login-gate').classList.add('hidden');
+            document.getElementById('student-portal').classList.add('hidden');
+            document.getElementById('admin-portal').classList.add('hidden');
+            
+            const roleGate = document.getElementById('role-selection-gate');
+            roleGate.classList.remove('hidden');
+            roleGate.classList.add('flex-grow', 'flex');
+            
+            feather.replace();
+        }
+
+        function showStudentLogin() {
+            document.getElementById('role-selection-gate').classList.remove('flex-grow', 'flex');
+            document.getElementById('role-selection-gate').classList.add('hidden');
+            
+            const studentGate = document.getElementById('student-id-gate');
+            studentGate.classList.remove('hidden');
+            studentGate.classList.add('flex-grow', 'flex');
+            
+            feather.replace();
+        }
+        
+        function showAdminLogin() {
+             document.getElementById('role-selection-gate').classList.remove('flex-grow', 'flex');
+            document.getElementById('role-selection-gate').classList.add('hidden');
+            
+            const adminGate = document.getElementById('admin-login-gate');
+            adminGate.classList.remove('hidden');
+            adminGate.classList.add('flex-grow', 'flex');
+
+            feather.replace();
+        }
+
+        function logout() {
+            currentStudentId = null;
+            document.getElementById('gateStudentIdInput').value = '';
+            document.getElementById('gate-error-message').textContent = '';
+            document.getElementById('admin-error-message').textContent = '';
+            showRoleSelection();
+        }
+
+        // --- STUDENT SECTION ---
+
+        function handleStudentLogin() {
+            const studentId = document.getElementById('gateStudentIdInput').value.trim().toUpperCase();
+            if (studentDatabase[studentId]) {
+                currentStudentId = studentId;
+                document.getElementById('student-id-gate').classList.add('hidden');
+                 document.getElementById('student-id-gate').classList.remove('flex-grow', 'flex');
+                document.getElementById('student-portal').classList.remove('hidden');
+                initializeAppStudent();
+            } else {
+                document.getElementById('gate-error-message').textContent = 'Invalid Student ID.';
+            }
+        }
+        
+        function initializeAppStudent() {
+            document.getElementById('student-tab-buttons').addEventListener('click', (e) => handleTabSwitch(e, '#student-portal'));
+            document.getElementById('bookSearchInput').addEventListener('input', handleSearch);
+            document.getElementById('dashboard-student-id').textContent = `${currentStudentId} (${studentDatabase[currentStudentId].name})`;
+            refreshAllStudentData();
+            feather.replace();
+        }
+        
+        function refreshAllStudentData() {
+            renderBookCatalog(bookCatalog);
+            renderDashboard();
+            renderFines();
+        }
+        
+        function handleTabSwitch(e, portalSelector) {
+            const clickedButton = e.target.closest('.tab-button');
+            if (!clickedButton) return;
+            const portal = document.querySelector(portalSelector);
+            portal.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            clickedButton.classList.add('active');
+            portal.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            portal.querySelector(`#${clickedButton.dataset.tab}`).classList.add('active');
+            feather.replace();
+        }
+
+        function handleSearch(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredBooks = bookCatalog.filter(book => book.title.toLowerCase().includes(searchTerm) || book.author.toLowerCase().includes(searchTerm) || book.isbn.includes(searchTerm));
+            renderBookCatalog(filteredBooks);
+        }
+
+        function handleBookAction(bookId, action) {
+            const studentData = studentDatabase[currentStudentId];
+            const book = bookCatalog.find(b => b.id === bookId);
+            const today = new Date().toISOString().split('T')[0];
+
+            if (action === 'Issue') {
+                book.status = 'Issued';
+                const dueDate = new Date();
+                dueDate.setDate(dueDate.getDate() + 14); // 14-day loan
+                studentData.issuedBooks.push({ bookId, issueDate: today, dueDate: dueDate.toISOString().split('T')[0] });
+                studentData.history.unshift({ bookId, action: 'Issued', date: today });
+            } else if (action === 'Return') {
+                book.status = 'Available';
+                studentData.issuedBooks = studentData.issuedBooks.filter(b => b.bookId !== bookId);
+                studentData.history.unshift({ bookId, action: 'Returned', date: today });
+            }
+            refreshAllStudentData();
+        }
+
+        function handleRenew(bookId) {
+            const issuedBook = studentDatabase[currentStudentId].issuedBooks.find(b => b.bookId === bookId);
+            if(issuedBook) {
+                const newDueDate = new Date(issuedBook.dueDate);
+                newDueDate.setDate(newDueDate.getDate() + 7); // 7-day renewal
+                issuedBook.dueDate = newDueDate.toISOString().split('T')[0];
+                refreshAllStudentData();
+            }
+        }
+
+        function renderBookCatalog(books) {
+            const grid = document.getElementById('book-results-grid');
+            grid.innerHTML = '';
+            document.getElementById('no-results').classList.toggle('hidden', books.length > 0);
+            grid.classList.toggle('hidden', books.length === 0);
+
+            books.forEach(book => {
+                const isIssuedByCurrentUser = studentDatabase[currentStudentId].issuedBooks.some(b => b.bookId === book.id);
+                const statusColor = book.status === 'Available' ? 'text-green-600 bg-green-100' : 'text-yellow-600 bg-yellow-100';
+                let buttonHtml;
+                if(book.status === 'Available') {
+                    buttonHtml = `<button data-bookid="${book.id}" data-action="Issue" class="book-action-btn w-full mt-4 py-2 px-4 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-700">Issue Book</button>`;
+                } else if (isIssuedByCurrentUser) {
+                    buttonHtml = `<button data-bookid="${book.id}" data-action="Return" class="book-action-btn w-full mt-4 py-2 px-4 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700">Return Book</button>`;
+                } else {
+                     buttonHtml = `<button class="w-full mt-4 py-2 px-4 bg-gray-400 text-white font-semibold rounded-lg cursor-not-allowed" disabled>Issued</button>`;
+                }
+
+                grid.innerHTML += `<div class="book-card border rounded-lg overflow-hidden bg-white flex flex-col"><img src="${book.cover}" alt="Cover of ${book.title}" class="w-full h-64 object-cover" onerror="this.onerror=null;this.src='https://placehold.co/300x400/ccc/fff?text=No+Image';"><div class="p-4 flex flex-col flex-grow"><h3 class="font-bold text-md text-gray-800 truncate">${book.title}</h3><p class="text-sm text-gray-500">${book.author}</p><div class="mt-auto pt-4"><span class="text-xs font-medium px-2 py-1 rounded-full ${statusColor}">${book.status}</span>${buttonHtml}</div></div></div>`;
+            });
+            
+            document.querySelectorAll('.book-action-btn').forEach(btn => btn.addEventListener('click', e => handleBookAction(parseInt(e.target.dataset.bookid), e.target.dataset.action)));
+        }
+
+        function renderDashboard() {
+            const issuedList = document.getElementById('issued-books-list');
+            const studentData = studentDatabase[currentStudentId];
+            issuedList.innerHTML = '';
+            document.getElementById('no-issued-books').classList.toggle('hidden', studentData.issuedBooks.length > 0);
+            issuedList.classList.toggle('hidden', studentData.issuedBooks.length === 0);
+
+            studentData.issuedBooks.forEach(issued => {
+                const book = bookCatalog.find(b => b.id === issued.bookId);
+                if (!book) return;
+                const dueDate = new Date(issued.dueDate);
+                const isOverdue = new Date() > dueDate;
+                issuedList.innerHTML += `<div class="p-4 border rounded-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 ${isOverdue ? 'bg-red-50 border-red-200' : 'bg-white'}"><div><p class="font-semibold text-gray-800">${book.title}</p><p class="text-sm mt-2"><strong>Due Date:</strong> <span class="${isOverdue ? 'text-red-600 font-bold' : 'text-gray-700'}">${dueDate.toLocaleDateString()} ${isOverdue ? '(Overdue)' : ''}</span></p></div><div class="flex-shrink-0"><button class="renew-btn py-1 px-3 text-sm bg-blue-100 text-blue-700 font-medium rounded-full hover:bg-blue-200" data-bookid="${book.id}">Renew</button></div></div>`;
+            });
+
+            const historyList = document.getElementById('borrowing-history-list');
+            historyList.innerHTML = '';
+            studentData.history.forEach((item, index) => {
+                const book = bookCatalog.find(b => b.id === item.bookId);
+                if (!book) return;
+                historyList.innerHTML += `<li><div class="relative pb-8">${index !== studentData.history.length - 1 ? '<span class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200"></span>' : ''}<div class="relative flex space-x-3"><div><span class="${item.action === 'Issued' ? 'bg-blue-500' : 'bg-green-500'} h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-white"><i data-feather="${item.action === 'Issued' ? 'arrow-down' : 'arrow-up'}" class="h-5 w-5 text-white"></i></span></div><div class="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5"><div><p class="text-sm text-gray-500">${item.action} <span class="font-medium text-gray-900">${book.title}</span></p></div><div class="whitespace-nowrap text-right text-sm text-gray-500"><time>${new Date(item.date).toLocaleDateString()}</time></div></div></div></div></li>`;
+            });
+            document.querySelectorAll('.renew-btn').forEach(btn => btn.addEventListener('click', e => handleRenew(parseInt(e.target.dataset.bookid))));
+            feather.replace();
+        }
+        
+        function renderFines() {
+            const finesList = document.getElementById('fines-list');
+            let totalFine = 0;
+            const today = new Date();
+            const overdueBooks = studentDatabase[currentStudentId].issuedBooks.filter(b => new Date(b.dueDate) < today);
+
+            document.getElementById('no-fines').classList.toggle('hidden', overdueBooks.length > 0);
+            finesList.innerHTML = '';
+            finesList.classList.toggle('hidden', overdueBooks.length === 0);
+
+            if (overdueBooks.length > 0) {
+                let fineTable = `<div class="flow-root"><div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8"><div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8"><table class="min-w-full divide-y divide-gray-300"><thead><tr><th class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-0">Book Title</th><th class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Days Overdue</th><th class="px-3 py-3.5 text-right text-sm font-semibold text-gray-900">Fine (INR)</th></tr></thead><tbody class="divide-y divide-gray-200">`;
+                overdueBooks.forEach(issued => {
+                    const book = bookCatalog.find(b => b.id === issued.bookId);
+                    if (!book) return;
+                    const diffDays = Math.ceil((today - new Date(issued.dueDate)) / (1000 * 60 * 60 * 24));
+                    const fine = diffDays * 2; // ₹2 per day fine
+                    totalFine += fine;
+                    fineTable += `<tr><td class="py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-0">${book.title}</td><td class="px-3 py-4 text-sm text-red-600 font-medium">${diffDays}</td><td class="px-3 py-4 text-right text-sm text-red-600 font-medium">₹${fine.toFixed(2)}</td></tr>`;
+                });
+                fineTable += `</tbody><tfoot><tr><th colspan="2" class="pt-4 pl-4 pr-3 text-left text-base font-semibold text-gray-900 sm:pl-0">Total Fine</th><td class="pt-4 pl-3 pr-4 text-right text-base font-semibold text-red-600 sm:pr-0">₹${totalFine.toFixed(2)}</td></tr></tfoot></table><div class="mt-6 flex justify-end"><button id="pay-fine-btn" class="py-2 px-6 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700">Pay Total Fine</button></div></div></div></div>`;
+                finesList.innerHTML = fineTable;
+                document.getElementById('pay-fine-btn').addEventListener('click', () => handlePayFine(totalFine));
+            }
+        }
+        
+        function handlePayFine(totalFine) {
+            const modal = document.getElementById('qr-modal');
+            const upiUrl = `upi://pay?pa=fake-college-library@okhdfcbank&pn=College%20Library&am=${totalFine.toFixed(2)}&cu=INR&tn=FinePayment${currentStudentId}`;
+            document.getElementById('qr-amount').textContent = `₹${totalFine.toFixed(2)}`;
+            document.getElementById('qr-code-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+            modal.classList.remove('hidden');
+
+            const confirmBtn = document.getElementById('confirm-payment-btn');
+            const cancelBtn = document.getElementById('cancel-payment-btn');
+
+            const confirmHandler = () => {
+                const studentData = studentDatabase[currentStudentId];
+                const today = new Date();
+                const overdueBooks = studentData.issuedBooks.filter(b => new Date(b.dueDate) < today);
+                overdueBooks.forEach(overdueBook => {
+                    const book = bookCatalog.find(b => b.id === overdueBook.bookId);
+                    if (book) handleBookAction(book.id, 'Return');
+                });
+                modal.classList.add('hidden');
+                confirmBtn.removeEventListener('click', confirmHandler);
+            };
+            
+            const cancelHandler = () => {
+                modal.classList.add('hidden');
+                confirmBtn.removeEventListener('click', confirmHandler);
+            }
+
+            confirmBtn.addEventListener('click', confirmHandler, { once: true });
+            cancelBtn.addEventListener('click', cancelHandler, { once: true });
+        }
+
+
+        // --- ADMIN SECTION ---
+
+        function handleAdminLogin() {
+            const username = document.getElementById('adminUsername').value.trim().toUpperCase();
+            const password = document.getElementById('adminPassword').value;
+            const errorEl = document.getElementById('admin-error-message');
+            
+            if (adminDatabase[username] && adminDatabase[username] === password) {
+                errorEl.textContent = '';
+                document.getElementById('admin-login-gate').classList.add('hidden');
+                 document.getElementById('admin-login-gate').classList.remove('flex-grow', 'flex');
+                document.getElementById('admin-portal').classList.remove('hidden');
+                initializeAppAdmin();
+            } else {
+                errorEl.textContent = 'Invalid username or password.';
+            }
+        }
+        
+        function initializeAppAdmin() {
+            document.getElementById('admin-tab-buttons').addEventListener('click', (e) => handleTabSwitch(e, '#admin-portal'));
+            document.getElementById('add-book-btn').addEventListener('click', () => openBookModal());
+            document.getElementById('cancel-book-modal').addEventListener('click', closeBookModal);
+            document.getElementById('book-form').addEventListener('submit', handleSaveBook);
+            renderAdminBookTable();
+            feather.replace();
+        }
+
+        function renderAdminBookTable() {
+            const tableBody = document.getElementById('admin-book-table-body');
+            tableBody.innerHTML = '';
+            bookCatalog.forEach(book => {
+                const statusColor = book.status === 'Available' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800';
+                tableBody.innerHTML += `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm font-medium text-gray-900">${book.title}</div></td>
+                        <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-gray-500">${book.author}</div></td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${book.isbn}</td>
+                        <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusColor}">${book.status}</span></td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <button class="edit-book-btn text-indigo-600 hover:text-indigo-900 mr-4" data-bookid="${book.id}"><i data-feather="edit" class="h-5 w-5"></i></button>
+                            <button class="delete-book-btn text-red-600 hover:text-red-900" data-bookid="${book.id}"><i data-feather="trash-2" class="h-5 w-5"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.querySelectorAll('.edit-book-btn').forEach(btn => btn.addEventListener('click', (e) => openBookModal(parseInt(e.currentTarget.dataset.bookid))));
+            document.querySelectorAll('.delete-book-btn').forEach(btn => btn.addEventListener('click', (e) => handleDeleteBook(parseInt(e.currentTarget.dataset.bookid))));
+            feather.replace();
+        }
+
+        function openBookModal(bookId = null) {
+            const form = document.getElementById('book-form');
+            form.reset();
+            const modalTitle = document.getElementById('book-modal-title');
+            const idInput = document.getElementById('book-id-input');
+            
+            if (bookId) {
+                const book = bookCatalog.find(b => b.id === bookId);
+                modalTitle.textContent = 'Edit Book';
+                idInput.value = book.id;
+                document.getElementById('book-title').value = book.title;
+                document.getElementById('book-author').value = book.author;
+                document.getElementById('book-isbn').value = book.isbn;
+                document.getElementById('book-cover').value = book.cover;
+            } else {
+                modalTitle.textContent = 'Add New Book';
+                idInput.value = '';
+            }
+            document.getElementById('book-modal').classList.remove('hidden');
+        }
+
+        function closeBookModal() {
+            document.getElementById('book-modal').classList.add('hidden');
+        }
+
+        function handleSaveBook(e) {
+            e.preventDefault();
+            const id = document.getElementById('book-id-input').value;
+            const bookData = {
+                title: document.getElementById('book-title').value,
+                author: document.getElementById('book-author').value,
+                isbn: document.getElementById('book-isbn').value,
+                cover: document.getElementById('book-cover').value,
+            };
+
+            if (id) { // Editing existing book
+                const bookIndex = bookCatalog.findIndex(b => b.id == id);
+                bookCatalog[bookIndex] = { ...bookCatalog[bookIndex], ...bookData };
+            } else { // Adding new book
+                const newId = bookCatalog.length > 0 ? Math.max(...bookCatalog.map(b => b.id)) + 1 : 1;
+                bookCatalog.push({ ...bookData, id: newId, status: 'Available' });
+            }
+            closeBookModal();
+            renderAdminBookTable();
+        }
+
+        function handleDeleteBook(bookId) {
+            const book = bookCatalog.find(b => b.id === bookId);
+            if (book.status === 'Issued') {
+                // In a real app, you would use a nicer modal here.
+                alert("Cannot delete a book that is currently issued.");
+                return;
+            }
+            if (confirm(`Are you sure you want to delete "${book.title}"?`)) {
+                bookCatalog = bookCatalog.filter(b => b.id !== bookId);
+                renderAdminBookTable();
+            }
+        }
+    </script>
+</body>
+</html>

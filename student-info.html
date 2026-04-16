@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College ERP - Student Information</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Feather Icons -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9; /* slate-100 */
+        }
+        .info-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-content {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body>
+    <div class="flex h-screen bg-gray-100">
+        <!-- Sidebar -->
+        <aside class="w-64 flex-shrink-0 bg-white border-r border-gray-200 flex flex-col">
+            <div class="h-16 flex items-center justify-center border-b border-gray-200">
+                <a href="index.html" class="flex items-center gap-2">
+                     <img src="C:\Users\Ketan\OneDrive\Desktop\SIH\frontend\download.png" alt="College Logo" class="h-8 w-auto">
+                </a>
+            </div>
+            <nav class="flex-1 p-4 space-y-2">
+                <a href="dashboard.html" class="flex items-center gap-3 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <i data-feather="home" class="w-5 h-5"></i> Dashboard
+                </a>
+                <a href="student-info.html" class="flex items-center gap-3 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-lg">
+                    <i data-feather="search" class="w-5 h-5"></i> Student Info
+                </a>
+                <a href="admissions.html" class="flex items-center gap-3 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <i data-feather="user-plus" class="w-5 h-5"></i> Admissions
+                </a>
+                <a href="fees.html" class="flex items-center gap-3 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <i data-feather="dollar-sign" class="w-5 h-5"></i> Fees
+                </a>
+                <a href="hostel.html" class="flex items-center gap-3 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <i data-feather="home" class="w-5 h-5"></i> Hostel
+                </a>
+                <a href="exams.html" class="flex items-center gap-3 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <i data-feather="award" class="w-5 h-5"></i> Exams
+                </a>
+                 <a href="library.html" class="flex items-center gap-3 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 rounded-lg">
+                    <i data-feather="book-open" class="w-5 h-5"></i> Library
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6">
+                <h1 class="text-xl font-bold text-gray-800">Student Information Hub</h1>
+            </header>
+
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 p-6">
+                <!-- Search Section -->
+                <div class="max-w-xl mx-auto mb-8">
+                    <div class="flex gap-2 p-2 bg-white rounded-lg shadow-sm border">
+                        <input type="text" id="studentIdSearch" class="flex-grow w-full px-4 py-2 bg-transparent text-gray-700 focus:outline-none" placeholder="Enter Student ID (e.g., 2022CS101)...">
+                        <button id="searchBtn" class="inline-flex items-center justify-center py-2 px-6 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700">
+                            <i data-feather="search" class="h-5 w-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Student Profile Section -->
+                <div id="student-profile-section" class="hidden">
+                    <!-- Personal Info -->
+                    <div class="bg-white p-6 rounded-lg shadow-sm mb-6">
+                        <div class="flex flex-col md:flex-row items-center gap-6">
+                            <img id="student-photo" src="" alt="Student Photo" class="w-28 h-28 rounded-full border-4 border-indigo-200 object-cover">
+                            <div class="flex-1 w-full">
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h2 id="student-name" class="text-2xl font-bold text-gray-800"></h2>
+                                        <p id="student-id" class="font-mono text-gray-500"></p>
+                                         <button id="view-id-card-btn" class="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:text-indigo-800">
+                                            <i data-feather="credit-card" class="h-4 w-4"></i>
+                                            View Digital ID Card
+                                        </button>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm text-gray-500 text-right">Overall CGPA</p>
+                                        <p id="student-cgpa" class="font-bold text-3xl text-indigo-600 text-right"></p>
+                                    </div>
+                                </div>
+                                <div class="mt-4 border-t pt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2 text-sm">
+                                    <div><strong>Course:</strong> <span id="student-course"></span></div>
+                                    <div><strong>Email:</strong> <span id="student-email"></span></div>
+                                    <div><strong>Phone:</strong> <span id="student-phone"></span></div>
+                                    <div><strong>D.O.B:</strong> <span id="student-dob"></span></div>
+                                    <div class="col-span-1 sm:col-span-2"><strong>Address:</strong> <span id="student-address"></span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Other Details Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Academic Record -->
+                        <div class="bg-white p-6 rounded-lg shadow-sm info-card lg:row-span-4">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2"><i data-feather="award" class="w-5 h-5 text-pink-500"></i>Academic Record</h3>
+                            <select id="semester-select" class="w-full rounded-md border-gray-300 shadow-sm mb-4"></select>
+                            <div id="marksheet-table-container"></div>
+                        </div>
+
+                        <!-- Right Column -->
+                        <div class="space-y-6">
+                            <div class="bg-white p-6 rounded-lg shadow-sm info-card">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2"><i data-feather="dollar-sign" class="w-5 h-5 text-green-500"></i>Financial Status</h3>
+                                <div id="fees-status" class="space-y-2 text-sm"></div>
+                            </div>
+                             <div class="bg-white p-6 rounded-lg shadow-sm info-card">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2"><i data-feather="file-text" class="w-5 h-5 text-amber-500"></i>Certifications</h3>
+                                <div id="certifications-status" class="space-y-4 text-sm"></div>
+                            </div>
+                             <div class="bg-white p-6 rounded-lg shadow-sm info-card">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2"><i data-feather="briefcase" class="w-5 h-5 text-cyan-500"></i>Internships</h3>
+                                <div id="internships-status" class="space-y-4 text-sm"></div>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm info-card">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2"><i data-feather="book-open" class="w-5 h-5 text-yellow-500"></i>Library Record</h3>
+                                <div id="library-status" class="space-y-2 text-sm"></div>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm info-card">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2"><i data-feather="home" class="w-5 h-5 text-blue-500"></i>Hostel Information</h3>
+                                <div id="hostel-status" class="space-y-2 text-sm"></div>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm info-card">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2"><i data-feather="star" class="w-5 h-5 text-purple-500"></i>Clubs & Events</h3>
+                                <div id="clubs-events-status" class="space-y-4 text-sm"></div>
+                            </div>
+                             <div class="bg-white p-6 rounded-lg shadow-sm info-card">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2"><i data-feather="activity" class="w-5 h-5 text-orange-500"></i>Sports Activities</h3>
+                                <div id="sports-status" class="space-y-4 text-sm"></div>
+                            </div>
+                            <div class="bg-white p-6 rounded-lg shadow-sm info-card">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2"><i data-feather="trending-up" class="w-5 h-5 text-teal-500"></i>Attendance Record</h3>
+                                <div id="attendance-status" class="space-y-2 text-sm"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="no-student-found" class="hidden text-center mt-12">
+                    <i data-feather="user-x" class="w-16 h-16 mx-auto text-gray-400"></i>
+                    <h3 class="mt-4 text-xl font-semibold text-gray-700">Student Not Found</h3>
+                    <p class="text-gray-500 mt-1">Please check the Student ID and try again.</p>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- Digital ID Card Modal -->
+    <div id="id-card-modal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 p-4">
+        <div class="modal-content bg-white w-full max-w-sm mx-auto rounded-2xl shadow-2xl overflow-hidden relative">
+             <button id="close-id-card-modal" class="absolute top-4 right-4 text-gray-400 hover:text-gray-800">
+                <i data-feather="x" class="w-6 h-6"></i>
+            </button>
+            <div class="bg-indigo-600 p-4 text-center">
+                <img src="https://placehold.co/150x50/ffffff/4f46e5?text=MIT-ADT-U&font=inter" alt="College Logo" class="h-10 w-auto mx-auto">
+            </div>
+            <div class="p-6 text-center">
+                <img id="modal-student-photo" src="" alt="Student Photo" class="w-32 h-32 rounded-full border-4 border-white shadow-lg object-cover mx-auto -mt-20">
+                <h3 id="modal-student-name" class="text-2xl font-bold text-gray-800 mt-4"></h3>
+                <p id="modal-student-id" class="font-mon    o text-gray-500"></p>
+                <div class="mt-4 pt-4 border-t text-left space-y-2 text-sm">
+                    <div><strong>Course:</strong> <span id="modal-student-course"></span></div>
+                    <div><strong>D.O.B:</strong> <span id="modal-student-dob"></span></div>
+                </div>
+            </div>
+             <div class="bg-gray-50 p-4 flex flex-col items-center">
+                <img id="qr-code" src="C:\Users\Ketan\OneDrive\Desktop\SIH\frontend\IMG.jpg" alt="QR Code" class="w-24 h-24">
+                <p class="text-xs text-gray-500 mt-2">Scan for full profile</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const comprehensiveStudentDatabase = {
+            "ADT23SOCB0514": {
+                personal: { name: "KETAN", course: "B.Tech in Computer Science", photoUrl: "https://placehold.co/150x150/e2e8f0/334155?text=Ketan", cgpa: "8.75", dob: "2004-09-10", email: "ketanbhendarkar2002@gmail.com", phone: "+91 9373528237", address: "ANUJA 3 BOYS HOSTEL Pune, Maharashtra" },
+                academics: {
+                    "Semester 4": { sgpa: "8.90", marks: [{ sub: "Design & Analysis of Algorithms", grade: "A+"}, { sub: "Software Engineering", grade: "A"}] },
+                    "Semester 3": { sgpa: "8.60", marks: [{ sub: "Data Structures", grade: "A"}, { sub: "Discrete Mathematics", grade: "B+"}] },
+                    "Semester 2": { sgpa: "8.50", marks: [{ sub: "Digital Logic Design", grade: "A"}, { sub: "Object Oriented Programming", grade: "B+"}] },
+                    "Semester 1": { sgpa: "9.00", marks: [{ sub: "Engineering Physics", grade: "A+"}, { sub: "Programming for Problem Solving", grade: "A"}] }
+                },
+                fees: { 
+                    tuition: { amount: "₹85,000", status: "Paid", paidOn: "2025-07-20" },
+                    hostel: { amount: "₹40,000", status: "Paid", paidOn: "2025-07-22" },
+                    library: { amount: "₹1,500", status: "Paid", paidOn: "2025-07-22" }
+                },
+                library: { issuedBooks: [], fines: "₹0.00" },
+                hostel: { status: "Allocated", room: "A-205", block: "Block A (AC)", warden: "Mr. R. Sharma" },
+                extracurriculars: {
+                    clubs: [{ name: "AI & Robotics Club", joined: "2024-08-20", position: "Member" }],
+                    sports: [{ name: "Cricket", level: "University Team", achievement: "Captain (2025)" }],
+                    events: [{ name: "Hackathon 2025", role: "Participant" }],
+                    internships: [{ company: "Innovate AI", role: "AI/ML Intern", duration: "Jun 2025 - Aug 2025", certificateUrl: "https://placehold.co/800x1100/e0e7ff/312e81?text=Innovate+AI+Internship" }],
+                    certifications: [{ name: "Python for Everybody", issuer: "Coursera", date: "2024-05-20", url: "https://placehold.co/800x1100/f3f4f6/374151?text=Python+Certificate" }]
+                },
+                attendance: {
+                    "Semester 1": "95%", "Semester 2": "91%", "Semester 3": "93%", "Semester 4": "92%"
+                }
+            },
+            "ADT23SOCB1111": {
+                personal: { name: "Priya Singh", course: "B.Tech in Computer Science", photoUrl: "https://placehold.co/150x150/e2e8f0/334155?text=Priya", cgpa: "9.10", dob: "2003-10-22", email: "priya.singh@example.com", phone: "+91 9123456789", address: "456, XYZ Towers, Mumbai, Maharashtra" },
+                academics: {
+                    "Semester 8": { sgpa: "9.50", marks: [{ sub: "Project Work II", grade: "A+"}, { sub: "Machine Learning", grade: "A"}] },
+                    "Semester 7": { sgpa: "9.20", marks: [{ sub: "Project Work I", grade: "A"}, { sub: "Cloud Computing", grade: "A+"}] },
+                    "Semester 6": { sgpa: "9.00", marks: [{ sub: "Compiler Design", grade: "A"}, { sub: "Computer Networks", grade: "A"}] },
+                    "Semester 5": { sgpa: "8.80", marks: [{ sub: "Operating Systems", grade: "A"}, { sub: "Database Management", grade: "B+"}] },
+                    "Semester 4": { sgpa: "8.90", marks: [{ sub: "Design & Analysis of Algorithms", grade: "A+"}, { sub: "Software Engineering", grade: "A"}] },
+                    "Semester 3": { sgpa: "8.60", marks: [{ sub: "Data Structures", grade: "A"}, { sub: "Discrete Mathematics", grade: "B+"}] },
+                    "Semester 2": { sgpa: "8.50", marks: [{ sub: "Digital Logic Design", grade: "A"}, { sub: "Object Oriented Programming", grade: "B+"}] },
+                    "Semester 1": { sgpa: "9.00", marks: [{ sub: "Engineering Physics", grade: "A+"}, { sub: "Programming for Problem Solving", grade: "A"}] }
+                },
+                fees: { 
+                    tuition: { amount: "₹90,000", status: "Paid", paidOn: "2025-08-01" },
+                    hostel: { amount: "₹45,000", status: "Paid", paidOn: "2025-08-01" },
+                    library: { amount: "₹2,000", status: "Due", dueDate: "2025-09-20" }
+                },
+                library: { issuedBooks: [{ title: "Clean Code", dueDate: "2025-09-25"}, { title: "The Pragmatic Programmer", dueDate: "2025-10-05"}], fines: "₹10.00" },
+                hostel: { status: "Allocated", room: "C-410", block: "C-Block (Premium)", warden: "Mr. V. Gupta" },
+                extracurriculars: {
+                    clubs: [
+                        { name: "Coding Club", joined: "2022-08-15", position: "Member" },
+                        { name: "Debate Society", joined: "2023-01-20", position: "Coordinator" }
+                    ],
+                    sports: [
+                        { name: "Badminton", level: "Inter-College", achievement: "Gold Medal (2024)" }
+                    ],
+                    events: [
+                        { name: "TechFest 2023", role: "Volunteer" },
+                        { name: "Annual Day 2024", role: "Participant (Dance)" }
+                    ],
+                     internships: [
+                        { company: "Tech Solutions Inc.", role: "Software Engineer Intern", duration: "Jun 2024 - Aug 2024", certificateUrl: "https://placehold.co/800x1100/ecfdf5/059669?text=Tech+Solutions+Internship" }
+                    ],
+                    certifications: [
+                        { name: "Certified Cloud Practitioner", issuer: "AWS", date: "2024-11-10", url: "https://placehold.co/800x1100/fffbeb/b45309?text=AWS+Certificate" },
+                        { name: "Java Professional", issuer: "Oracle", date: "2023-06-15", url: "https://placehold.co/800x1100/fef2f2/dc2626?text=Oracle+Java+Certificate" }
+                    ]
+                },
+                attendance: {
+                    "Semester 1": "92%", "Semester 2": "88%", "Semester 3": "91%", "Semester 4": "94%",
+                    "Semester 5": "89%", "Semester 6": "93%", "Semester 7": "90%", "Semester 8": "95%"
+                }
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            feather.replace();
+            document.getElementById('searchBtn').addEventListener('click', handleSearch);
+            document.getElementById('studentIdSearch').addEventListener('keypress', e => { if (e.key === 'Enter') handleSearch(); });
+        });
+
+        function handleSearch() {
+            const studentId = document.getElementById('studentIdSearch').value.trim().toUpperCase();
+            const studentData = comprehensiveStudentDatabase[studentId];
+            
+            const profileSection = document.getElementById('student-profile-section');
+            const notFoundSection = document.getElementById('no-student-found');
+
+            if (studentData) {
+                renderStudentProfile(studentId, studentData);
+                profileSection.classList.remove('hidden');
+                notFoundSection.classList.add('hidden');
+            } else {
+                profileSection.classList.add('hidden');
+                notFoundSection.classList.remove('hidden');
+            }
+        }
+
+        function renderStudentProfile(id, data) {
+            // Personal Info
+            document.getElementById('student-photo').src = data.personal.photoUrl;
+            document.getElementById('student-name').textContent = data.personal.name;
+            document.getElementById('student-id').textContent = id;
+            document.getElementById('student-course').textContent = data.personal.course;
+            document.getElementById('student-cgpa').textContent = data.personal.cgpa;
+            document.getElementById('student-email').textContent = data.personal.email;
+            document.getElementById('student-phone').textContent = data.personal.phone;
+            document.getElementById('student-dob').textContent = data.personal.dob;
+            document.getElementById('student-address').textContent = data.personal.address;
+            document.getElementById('view-id-card-btn').onclick = () => showIdCard(id, data.personal);
+
+
+            // Academics
+            const semesterSelect = document.getElementById('semester-select');
+            semesterSelect.innerHTML = Object.keys(data.academics).map(sem => `<option value="${sem}">${sem}</option>`).join('');
+            semesterSelect.onchange = () => renderMarksheet(data.academics[semesterSelect.value]);
+            renderMarksheet(data.academics[semesterSelect.value]);
+
+            // Fees
+            const feesDiv = document.getElementById('fees-status');
+            feesDiv.innerHTML = Object.entries(data.fees).map(([type, details]) => {
+                const isPaid = details.status === 'Paid';
+                const statusColor = isPaid ? 'text-green-600' : 'text-red-600';
+                const dateInfo = isPaid ? `Paid on: ${details.paidOn}` : `Due on: ${details.dueDate}`;
+                return `
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <div>
+                            <p class="capitalize font-semibold text-gray-700">${type} Fee</p>
+                            <p class="text-xs text-gray-500">${dateInfo || ''}</p>
+                        </div>
+                        <div class="text-right">
+                             <p class="font-semibold ${statusColor}">${details.status}</p>
+                             <p class="text-xs text-gray-500">${details.amount}</p>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            // Library
+            const libraryDiv = document.getElementById('library-status');
+            let libraryHTML = `<div class="flex justify-between items-center"><p>Outstanding Fines:</p><span class="font-semibold ${data.library.fines !== '₹0.00' ? 'text-red-600' : ''}">${data.library.fines}</span></div>`;
+            if (data.library.issuedBooks.length > 0) {
+                 libraryHTML += `<p class="mt-2 font-semibold text-gray-700">Issued Books:</p><ul class="list-disc list-inside text-gray-600">`;
+                 data.library.issuedBooks.forEach(book => {
+                     libraryHTML += `<li>${book.title} (Due: ${book.dueDate})</li>`;
+                 });
+                 libraryHTML += '</ul>';
+            } else {
+                libraryHTML += `<div class="flex justify-between items-center mt-2"><p>Issued Books:</p><span class="font-semibold">None</span></div>`;
+            }
+            libraryDiv.innerHTML = libraryHTML;
+            
+            // Hostel
+            const hostelDiv = document.getElementById('hostel-status');
+            hostelDiv.innerHTML = (data.hostel.status === "Allocated")
+                ? `<div class="flex justify-between items-center"><p>Room:</p><span class="font-semibold">${data.hostel.room}</span></div>
+                   <div class="flex justify-between items-center"><p>Block:</p><span class="font-semibold">${data.hostel.block}</span></div>
+                   <div class="flex justify-between items-center"><p>Warden:</p><span class="font-semibold">${data.hostel.warden}</span></div>`
+                : `<p class="text-gray-500">Not allocated</p>`;
+
+            // Clubs & Events
+            const clubsEventsDiv = document.getElementById('clubs-events-status');
+            let clubsEventsHTML = '';
+            if (data.extracurriculars && (data.extracurriculars.clubs?.length > 0 || data.extracurriculars.events?.length > 0)) {
+                if (data.extracurriculars.clubs && data.extracurriculars.clubs.length > 0) {
+                    clubsEventsHTML += `<div><p class="font-semibold text-gray-700">Clubs:</p><ul class="list-disc list-inside text-gray-600">`;
+                    data.extracurriculars.clubs.forEach(club => {
+                        clubsEventsHTML += `<li>${club.name} (${club.position}) - Joined: ${club.joined}</li>`;
+                    });
+                    clubsEventsHTML += `</ul></div>`;
+                }
+                 if (data.extracurriculars.events && data.extracurriculars.events.length > 0) {
+                    clubsEventsHTML += `<div class="mt-2"><p class="font-semibold text-gray-700">Events:</p><ul class="list-disc list-inside text-gray-600">`;
+                    data.extracurriculars.events.forEach(event => {
+                        clubsEventsHTML += `<li>${event.name} - ${event.role}</li>`;
+                    });
+                    clubsEventsHTML += `</ul></div>`;
+                }
+            } else {
+                clubsEventsHTML = '<p class="text-gray-500">No clubs or events recorded.</p>';
+            }
+            clubsEventsDiv.innerHTML = clubsEventsHTML;
+
+            // Sports Activities
+            const sportsDiv = document.getElementById('sports-status');
+            let sportsHTML = '';
+            if (data.extracurriculars && data.extracurriculars.sports?.length > 0) {
+                sportsHTML += '<ul class="list-disc list-inside text-gray-600">';
+                data.extracurriculars.sports.forEach(sport => {
+                    sportsHTML += `<li>${sport.name} (${sport.level}) - ${sport.achievement}</li>`;
+                });
+                sportsHTML += '</ul>';
+            } else {
+                sportsHTML = '<p class="text-gray-500">No sports activities recorded.</p>';
+            }
+            sportsDiv.innerHTML = sportsHTML;
+            
+            // Certifications
+            const certificationsDiv = document.getElementById('certifications-status');
+            let certificationsHTML = '';
+             if (data.extracurriculars && data.extracurriculars.certifications?.length > 0) {
+                certificationsHTML += '<div class="space-y-2">';
+                data.extracurriculars.certifications.forEach(cert => {
+                    certificationsHTML += `
+                        <div>
+                           <a href="${cert.url}" target="_blank" class="inline-flex items-center gap-2 text-indigo-600 hover:underline hover:text-indigo-800">
+                                <i data-feather="external-link" class="h-4 w-4"></i>
+                                <span>${cert.name} - ${cert.issuer}</span>
+                            </a>
+                            <p class="text-xs text-gray-500 pl-6">Issued: ${cert.date}</p>
+                        </div>
+                    `;
+                });
+                certificationsHTML += '</div>';
+            } else {
+                certificationsHTML = '<p class="text-gray-500">No certifications recorded.</p>';
+            }
+            certificationsDiv.innerHTML = certificationsHTML;
+
+
+            // Internships
+            const internshipsDiv = document.getElementById('internships-status');
+            let internshipsHTML = '';
+            if (data.extracurriculars && data.extracurriculars.internships?.length > 0) {
+                internshipsHTML += '<div class="space-y-3">';
+                data.extracurriculars.internships.forEach(internship => {
+                    internshipsHTML += `
+                        <div>
+                             <p><strong>${internship.role}</strong> at ${internship.company}</p>
+                             <p class="text-xs text-gray-500">${internship.duration}</p>
+                            <a href="${internship.certificateUrl}" target="_blank" class="mt-1 inline-flex items-center gap-1 text-xs text-indigo-600 hover:underline">
+                                View Certificate <i data-feather="external-link" class="h-3 w-3"></i>
+                            </a>
+                        </div>
+                    `;
+                });
+                internshipsHTML += '</div>';
+            } else {
+                internshipsHTML = '<p class="text-gray-500">No internships recorded.</p>';
+            }
+            internshipsDiv.innerHTML = internshipsHTML;
+
+
+            // Attendance
+            const attendanceDiv = document.getElementById('attendance-status');
+            let attendanceHTML = '<div class="grid grid-cols-2 gap-x-4 gap-y-1">';
+            if (data.attendance) {
+                Object.entries(data.attendance).forEach(([semester, percentage]) => {
+                    const percentageNum = parseInt(percentage);
+                    const attendanceColor = percentageNum >= 75 ? 'text-green-600' : 'text-red-600';
+                    attendanceHTML += `<div class="flex justify-between"><p>${semester}:</p><span class="font-semibold ${attendanceColor}">${percentage}</span></div>`;
+                });
+            } else {
+                attendanceHTML = '<p class="text-gray-500">No attendance data available.</p>';
+            }
+            attendanceHTML += '</div>';
+            attendanceDiv.innerHTML = attendanceHTML;
+
+            feather.replace();
+        }
+        
+        function renderMarksheet(semesterData) {
+            const container = document.getElementById('marksheet-table-container');
+            let tableHTML = `<div class="flex justify-between items-baseline mb-2"><p class="font-semibold">Results</p><p class="text-sm">SGPA: <span class="font-bold text-pink-600">${semesterData.sgpa}</span></p></div>`;
+            tableHTML += '<table class="w-full text-sm text-left">';
+            tableHTML += '<thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th class="px-4 py-2">Subject</th><th class="px-4 py-2 text-center">Grade</th></tr></thead><tbody>';
+            semesterData.marks.forEach(mark => {
+                tableHTML += `<tr class="border-b"><td class="px-4 py-2">${mark.sub}</td><td class="px-4 py-2 text-center font-semibold">${mark.grade}</td></tr>`;
+            });
+            tableHTML += '</tbody></table>';
+            container.innerHTML = tableHTML;
+        }
+
+        function showIdCard(studentId, personalData) {
+            const modal = document.getElementById('id-card-modal');
+            document.getElementById('modal-student-photo').src = personalData.photoUrl;
+            document.getElementById('modal-student-name').textContent = personalData.name;
+            document.getElementById('modal-student-id').textContent = studentId;
+            document.getElementById('modal-student-course').textContent = personalData.course;
+            document.getElementById('modal-student-dob').textContent = personalData.dob;
+            
+            // Generate QR Code that links back to this page with a search query
+            const profileUrl = `${window.location.origin}${window.location.pathname}?search=${studentId}`;
+            const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(profileUrl)}`;
+            document.getElementById('qr-code').src = qrCodeUrl;
+
+            modal.classList.remove('hidden');
+            document.getElementById('close-id-card-modal').onclick = () => {
+                modal.classList.add('hidden');
+            };
+        }
+        
+        // On page load, check for a search query in the URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const searchId = urlParams.get('search');
+        if (searchId) {
+            document.getElementById('studentIdSearch').value = searchId;
+            handleSearch();
+        }
+
+
+        // Feather Icons
+        feather.replace();
+    </script>
+</body>
+</html>
